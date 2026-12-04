@@ -8,7 +8,7 @@ if(!window.claude||!window.claude.use){window.claude={use:async function(n){
     setTimeout(function(){URL.revokeObjectURL(u)},4000);return {status:'saved'};}};}};}
 </script>
 </head><body>
-<title>Análise de Campanhas</title>
+<title>Controle de ações | Sfera</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -409,6 +409,79 @@ html.dl-ok .xbtn{display:inline-flex}
   .fspace{flex-basis:100%;height:0}
   .period{white-space:normal}
 }
+
+/* ACTION_LAYOUT_START */
+/* Controle de ações — navegação e calendário, sem alterar os dados. */
+body{margin:0;--nav-width:248px}
+body.nav-collapsed{--nav-width:0px}
+header.top,main.wrap{margin-left:var(--nav-width);transition:margin-left .18s ease}
+header.top .wrap,main.wrap{max-width:none;padding-left:28px;padding-right:28px}
+main.wrap{padding-top:24px}
+.action-sidebar{position:fixed;inset:0 auto 0 0;width:248px;z-index:45;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;transition:transform .18s ease}
+.nav-collapsed .action-sidebar{transform:translateX(-100%)}
+.action-sidebar-brand{padding:27px 24px 24px;border-bottom:1px solid var(--line);font-family:var(--fontL);color:var(--blue);font-size:27px;font-weight:700;line-height:1.1}
+.action-sidebar-brand small{display:block;color:var(--muted);font:12px var(--fontB);letter-spacing:3px;margin-top:8px}
+.action-nav-group{padding:20px 14px;overflow:auto;flex:1}
+.action-nav-group>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;padding:10px;font-size:14px;font-weight:700;color:var(--muted)}
+.action-nav-group>summary::-webkit-details-marker{display:none}
+.action-nav-group>summary:after{content:'−';font-size:20px;font-weight:400}
+.action-nav-group:not([open])>summary:after{content:'+'}
+.action-sidebar #tabs{display:flex;flex-direction:column;align-items:stretch;gap:5px;border:0;margin:8px 0 0;padding:0;overflow:visible}
+.action-sidebar #tabs .tab{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;white-space:normal;font-size:15px;font-weight:500;border:1px solid transparent;border-radius:9px;padding:12px 11px;color:var(--muted);background:transparent;margin:0}
+.action-sidebar #tabs .tab:after{display:none}
+.action-sidebar #tabs .tab:hover{background:var(--surface-2);color:var(--fg)}
+.action-sidebar #tabs .tab.on{background:var(--blue-soft);border-color:color-mix(in srgb,var(--blue) 25%,transparent);color:var(--blue-ink);font-weight:700}
+.action-sidebar #tabs .launchtag{font-size:10px;padding:3px 6px;margin:0;flex:none}
+.action-nav-foot{border-top:1px solid var(--line);padding:18px 24px;color:var(--faint);font-size:12px;line-height:1.6}
+.nav-toggle{border:1px solid var(--line-strong);background:var(--surface);color:var(--fg);border-radius:10px;display:grid;place-items:center;width:40px;height:40px;cursor:pointer;flex:none}
+.nav-toggle:hover{border-color:var(--blue);color:var(--blue-ink)}
+.nav-toggle svg{width:20px;height:20px}
+.wordmark h1{font-size:1.5rem!important}
+.wordmark .sub{font-size:12px;letter-spacing:.025em;text-transform:none;margin-top:5px}
+.sbag{display:none}
+.action-context{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:0 0 20px}
+.action-context .eyebrow{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin:0 0 6px}
+.action-context h2{font:600 28px/1.15 var(--fontD);letter-spacing:-.025em;margin:0}
+.action-context p{margin:7px 0 0;font-size:14px;color:var(--muted)}
+.action-context .context-update{text-align:right;font-size:12px;white-space:nowrap;color:var(--muted)}
+#filterbar,#bwfilter,#ouifilter{display:none!important}
+.action-date-filter{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:0 0 22px;padding:18px 20px;box-shadow:var(--shadow)}
+.action-date-fields{display:flex;align-items:end;flex-wrap:wrap;gap:12px}
+.action-date-fields label{display:grid;gap:6px;font-size:13px;color:var(--muted);font-weight:600;flex:1;min-width:145px}
+.action-date-fields select,.action-date-fields input{font:400 14px var(--fontB);height:41px;width:100%;min-width:0;padding:9px 11px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--fg);color-scheme:normal}
+:root[data-theme=dark] .action-date-fields input{color-scheme:dark}
+.action-date-fields button,.action-day-tools button,.action-oui-presets button{font:600 14px var(--fontB);border:1px solid var(--line-strong);background:var(--surface);color:var(--muted);border-radius:8px;min-height:41px;padding:9px 15px;cursor:pointer}
+.action-date-fields button.primary{background:var(--blue-ink);border-color:var(--blue-ink);color:white}
+.action-date-fields button:hover,.action-day-tools button:hover{border-color:var(--blue);filter:brightness(.98)}
+.action-date-filter button:focus-visible,.action-date-filter input:focus-visible,.action-date-filter select:focus-visible,.tab:focus-visible,.nav-toggle:focus-visible,.action-nav-group summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.action-date-summary{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.action-date-summary strong{color:var(--blue-ink);font-weight:600}
+.action-day-picker>summary{font-size:14px;color:var(--blue-ink);cursor:pointer;list-style:none;font-weight:600}
+.action-day-picker>summary::-webkit-details-marker{display:none}
+.action-day-picker>summary:after{content:' +';font-weight:400}
+.action-day-picker[open]>summary:after{content:' −'}
+.action-day-popover{position:absolute;right:0;top:27px;width:min(460px,84vw);background:var(--surface);padding:17px;border:1px solid var(--line-strong);border-radius:12px;box-shadow:var(--shadow);z-index:30;max-height:390px;overflow:auto}
+.action-day-picker{position:relative}
+.action-day-tools{display:flex;gap:8px;margin-bottom:12px}
+.action-day-tools button{font-size:12px;min-height:30px;padding:6px 10px}
+.action-month-group{border:0;margin:14px 0 0;padding:0}
+.action-month-group legend{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px;text-transform:capitalize}
+.action-days-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.action-days-grid label{display:grid;place-items:center;position:relative;height:36px;border:1px solid var(--line);border-radius:7px;font-size:13px;cursor:pointer;color:var(--muted)}
+.action-days-grid input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.action-days-grid label:has(input:checked){background:var(--blue-soft);border-color:var(--blue);color:var(--blue-ink);font-weight:700}
+.action-days-grid label:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
+.action-oui-presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.action-oui-presets button{font-size:12px;min-height:32px;padding:6px 11px}
+.action-filter-error{color:var(--warn);font-size:14px;margin:12px 0 0}
+.action-bw-extra{display:block;font-size:13px;color:var(--muted);margin-top:12px}
+.action-scrim{display:none}
+@media(min-width:1700px){main.wrap{padding-left:40px;padding-right:40px}header.top .wrap{padding-left:40px;padding-right:40px}}
+@media(max-width:900px){body{--nav-width:0px}.action-sidebar{box-shadow:var(--shadow)}.action-scrim{display:block;position:fixed;inset:0;background:#081b2c70;border:0;z-index:40}.nav-collapsed .action-scrim{display:none}header.top .wrap,main.wrap{padding-left:16px;padding-right:16px}.action-context .context-update{display:none}.action-context h2{font-size:25px}.wordmark h1{font-size:1.25rem!important}.wordmark .sub{font-size:11px}.top .wrap{gap:10px}.action-date-filter{padding:16px}.action-date-fields label:first-child{flex-basis:100%}.action-date-fields label{min-width:120px}.action-date-fields button{flex:1}.action-date-summary{align-items:start}.sfera{display:none}}
+@media(prefers-reduced-motion:reduce){header.top,main.wrap,.action-sidebar{transition:none}}
+@media print{.action-sidebar,.nav-toggle,.action-scrim,.action-date-fields,.action-day-picker,.action-oui-presets{display:none!important}header.top,main.wrap{margin-left:0!important}.action-date-filter{box-shadow:none;padding:8px}.action-date-summary{margin:0;padding:0;border:0}}
+
+/* ACTION_LAYOUT_END */
 </style>
 
 <header class="top">
@@ -419,7 +492,7 @@ html.dl-ok .xbtn{display:inline-flex}
         <path d="M17 19v-3a7 7 0 0 1 14 0v3" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linecap="round"/>
         <path d="M24 26.5l1.9 3.9 4.3.6-3.1 3 .7 4.3-3.8-2-3.8 2 .7-4.3-3.1-3 4.3-.6 1.9-3.9Z" fill="var(--gold)"/>
       </svg>
-      <div class="wordmark"><h1 id="brandTitle">Sacola Ciclo 15</h1><span class="sub" id="brandSub">Sacola Surpresa - 19/10 a 04/11</span></div>
+      <div class="wordmark"><h1 id="brandTitle">Controle de ações</h1><span class="sub" id="brandSub">Sacola Surpresa - 19/10 a 04/11</span></div>
     </div>
     <div class="spacer"></div>
     <div class="sfera" aria-label="Sfera multifranquias"><span class="wm">sfera</span><span class="tag">multifranquias</span></div>
@@ -526,9 +599,9 @@ html.dl-ok .xbtn{display:inline-flex}
   </div>
   <div class="secttl"><h2>Boas práticas na prática</h2><span class="hint">medido nos cupons com sacola - período filtrado</span><span class="rule"></span></div>
   <div class="pbk" id="c16bpk"></div>
-  <div class="prodcard" style="margin-bottom:14px"><div class="prodhead"><span class="t">Por loja</span><span class="m" id="c16bpsum"></span>__XBTN_c16-praticas__</div>
+  <div class="prodcard" style="margin-bottom:14px"><div class="prodhead"><span class="t">Por loja</span><span class="m" id="c16bpsum"></span><button class="exportbtn xbtn" data-x="c16-praticas" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0L5 7m3 3l3-3M3 13h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Exportar Excel</button></div>
     <div class="prodscroll"><table class="ptab pbt"><thead><tr><th class="l">Supervisora / loja</th><th>Sacolas</th><th>Cupons</th><th>Itens/sacola</th><th>Categorias/cupom</th><th>1 categoria só</th><th>2+ perfumarias</th><th>Com BP</th><th>Levou outros itens</th><th>Ticket cupom c/ sacola</th></tr></thead><tbody id="c16bpbody"></tbody></table></div></div>
-  <div class="prodcard" style="margin-bottom:14px"><div class="prodhead"><span class="t">Categorias nas sacolas</span><span class="m" id="c16catsum"></span>__XBTN_c16-categorias__</div>
+  <div class="prodcard" style="margin-bottom:14px"><div class="prodhead"><span class="t">Categorias nas sacolas</span><span class="m" id="c16catsum"></span><button class="exportbtn xbtn" data-x="c16-categorias" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0L5 7m3 3l3-3M3 13h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Exportar Excel</button></div>
     <div class="prodscroll"><table class="ptab"><thead><tr><th class="l">Categoria</th><th>SKUs na lista</th><th>Peças</th><th>% das peças</th><th>Valor</th><th>Cupons</th><th>% dos cupons</th></tr></thead><tbody id="c16catbody"></tbody></table></div></div>
   </div>
 
@@ -899,7 +972,7 @@ html.dl-ok .xbtn{display:inline-flex}
     </ul>
   </div>
   <div class="xtoast" id="xtoast" role="status" aria-live="polite" hidden></div>
-  <footer>Análise de Campanhas - Sfera Multifranquias - gerado em <span id="gendate"></span></footer>
+  <footer>Controle de ações - Sfera Multifranquias - gerado em <span id="gendate"></span></footer>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -1810,7 +1883,7 @@ function matrixPDF(){
     key(GRY,'sem est. = não vendeu porque não tem estoque ("chega" = em trânsito)');
     /* rodape */
     doc.setFontSize(5.8); doc.setTextColor(...FAINT); doc.setFont('helvetica','normal');
-    doc.text('Análise de Campanhas - Sfera Multifranquias - gerado em '+stamp,mg,H-4);
+    doc.text('Controle de ações - Sfera Multifranquias - gerado em '+stamp,mg,H-4);
     doc.text('Página '+(pi+1)+' de '+sups.length,W-mg,H-4,{align:'right'});
   });
   const name='bw-lojas-x-top20_'+(M.sup?M.sup+'_':'')+bwPeriodoArq()+'.pdf';
@@ -2485,6 +2558,90 @@ renderTL(LILY_TL);
 renderBW();
 renderCanal();
 renderOUI(); renderRouge();
+
+/* ACTION_UI_START */
+/* Progressive enhancement: keeps existing calculations and export handlers. */
+(function refineActionDashboard(){
+  if(!document.body || !document.body.prepend)return;
+  const nav=document.getElementById('tabs');
+  if(!nav || document.getElementById('actionSidebar'))return;
+  const q=id=>document.getElementById(id);
+  const safeGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
+  const safeSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
+  const iso=d=>d.split('/').reverse().join('-');
+  const month=d=>iso(d).slice(0,7);
+  const monthName=m=>new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-15T12:00:00Z'));
+  const sortDates=ds=>[...new Set(ds)].sort((a,b)=>iso(a).localeCompare(iso(b)));
+  const sidebar=document.createElement('aside');
+  sidebar.id='actionSidebar';sidebar.className='action-sidebar';sidebar.setAttribute('aria-label','Navegação principal');
+  sidebar.innerHTML='<div class="action-sidebar-brand">sfera<small>MULTIFRANQUIAS</small></div><details class="action-nav-group" open><summary>Ações</summary></details><div class="action-nav-foot">Controle de ações<br>Campanhas, vendas e estoque</div>';
+  document.body.prepend(sidebar);sidebar.querySelector('details').appendChild(nav);
+  nav.setAttribute('aria-label','Selecionar ação');
+  const scrim=document.createElement('button');scrim.className='action-scrim';scrim.setAttribute('aria-label','Fechar menu');scrim.tabIndex=-1;document.body.appendChild(scrim);
+  const toggle=document.createElement('button');toggle.id='actionNavToggle';toggle.className='nav-toggle';toggle.type='button';toggle.setAttribute('aria-controls','actionSidebar');
+  toggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+  document.querySelector('header.top .wrap').prepend(toggle);
+  const small=()=>matchMedia('(max-width:900px)').matches;
+  function collapse(value){document.body.classList.toggle('nav-collapsed',value);toggle.setAttribute('aria-expanded',String(!value));toggle.setAttribute('aria-label',value?'Abrir menu':'Ocultar menu');sidebar.inert=value;if(!small())safeSet('actions-nav-collapsed',String(value));}
+  collapse(small()||safeGet('actions-nav-collapsed')==='true');
+  toggle.addEventListener('click',()=>collapse(!document.body.classList.contains('nav-collapsed')));
+  scrim.addEventListener('click',()=>collapse(true));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){collapse(true);q('actionDayPicker').open=false;toggle.focus();}});
+  let lastSmall=small();window.addEventListener('resize',()=>{if(small()!==lastSmall){lastSmall=small();collapse(small()||safeGet('actions-nav-collapsed')==='true');}});
+
+  const main=document.querySelector('main.wrap');
+  const context=document.createElement('section');context.className='action-context';
+  context.innerHTML='<div><p class="eyebrow">Ações / <span id="actionTrail"></span></p><h2 id="actionHeading"></h2><p id="actionSubheading"></p></div><div class="context-update">Dados importados<br><strong id="actionUpdated"></strong></div>';
+  const filter=document.createElement('section');filter.id='actionDateFilter';filter.className='action-date-filter';filter.setAttribute('aria-label','Filtro de datas');
+  filter.innerHTML='<form id="actionDateForm"><div class="action-date-fields"><label>Mês<select id="actionMonth" aria-label="Mês"></select></label><label>Data inicial<input id="actionFrom" aria-label="Data inicial" type="date" required></label><label>Data final<input id="actionTo" aria-label="Data final" type="date" required></label><button class="primary" type="submit">Aplicar período</button><button id="actionAllDates" type="button">Todo o período</button></div></form><div class="action-date-summary"><span id="actionDateSummary" role="status" aria-live="polite"></span><details id="actionDayPicker" class="action-day-picker"><summary>Selecionar dias específicos</summary><div class="action-day-popover"><div class="action-day-tools"><button id="actionMonthDays" type="button">Selecionar dias do mês</button></div><div id="actionDays"></div></div></details></div><div id="actionOuiPresets" class="action-oui-presets" hidden><button type="button" data-period="post">Desde o lançamento</button><button type="button" data-period="pre">Antes do lançamento</button></div><div id="actionBwOptions" hidden></div><p id="actionDateError" class="action-filter-error" role="alert" hidden></p>';
+  main.prepend(filter);main.prepend(context);
+  const bwToggle=q('bwOut');if(bwToggle){const label=bwToggle.closest('label');label.className='action-bw-extra';q('actionBwOptions').appendChild(label);}
+  const state=new Map();let active='sacola';let selectedMonth='';
+  function pool(v=active){return sortDates(v==='bw'?BWD:v==='oui'?OD:v==='sacola16'?S16.dates:v==='sacola17'?S17.dates:(v==='sacola'||v==='lily')?RAW.dates.filter(slOk):RAW.dates);}
+  function selectedDates(){const current=state.get(active)||new Set(pool());return pool().filter(d=>current.has(d));}
+  function paint(){
+    q('brandTitle').textContent='Controle de ações';q('brandSub').textContent='Vendas, participação e estoque';
+    document.title='Controle de ações | Sfera';
+    q('actionHeading').textContent=TABS[active][0];q('actionTrail').textContent=TABS[active][0];q('actionSubheading').textContent=TABS[active][1];q('actionUpdated').textContent=RAW.gerado;
+    nav.querySelectorAll('.tab').forEach(b=>{if(b.dataset.v===active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+    const ds=pool(),chosen=selectedDates(),months=[...new Set(ds.map(month))];
+    q('actionMonth').innerHTML='<option value="">Todos os meses</option>'+months.map(m=>'<option value="'+m+'">'+monthName(m)+'</option>').join('');
+    if(selectedMonth&&!months.includes(selectedMonth))selectedMonth='';q('actionMonth').value=selectedMonth;
+    const first=ds[0],last=ds[ds.length-1];
+    ['actionFrom','actionTo'].forEach(id=>{q(id).disabled=!ds.length;q(id).min=first?iso(first):'';q(id).max=last?iso(last):'';});
+    q('actionFrom').value=chosen.length?iso(chosen[0]):'';q('actionTo').value=chosen.length?iso(chosen[chosen.length-1]):'';
+    const all=chosen.length===ds.length;
+    q('actionDateSummary').innerHTML=!chosen.length?'Nenhuma data disponível nesta ação.':'<strong>'+(all?'Todo o período':chosen.length===1?'Dia selecionado':'Período selecionado')+'</strong> · '+(chosen.length===1?chosen[0]:chosen[0]+' a '+chosen[chosen.length-1])+' · '+chosen.length+' dia'+(chosen.length===1?'':'s')+' com dados'+(!all&&chosen.length>1&&ds.filter(d=>iso(d)>=iso(chosen[0])&&iso(d)<=iso(chosen[chosen.length-1])).length!==chosen.length?' (dias alternados)':'');
+    q('actionDays').innerHTML=months.filter(m=>!selectedMonth||m===selectedMonth).map(m=>'<fieldset class="action-month-group"><legend>'+monthName(m)+'</legend><div class="action-days-grid">'+ds.filter(d=>month(d)===m).map(d=>'<label title="'+d+'"><input type="checkbox" value="'+d+'" aria-label="'+d+'" '+(chosen.includes(d)?'checked':'')+'><span>'+d.slice(0,2)+'</span></label>').join('')+'</div></fieldset>').join('');
+    q('actionMonthDays').textContent=selectedMonth?'Selecionar todos de '+monthName(selectedMonth):'Selecionar todos os dias';
+    q('actionOuiPresets').hidden=active!=='oui';q('actionBwOptions').hidden=active!=='bw';
+  }
+  function apply(ds){
+    if(!ds.length){q('actionDateError').textContent='Selecione ao menos um dia com dados para esta ação.';q('actionDateError').hidden=false;return false;}
+    q('actionDateError').hidden=true;state.set(active,new Set(ds));
+    if(active==='bw'){bwSel.clear();ds.forEach(d=>bwSel.add(d));renderBW();}
+    else if(active==='oui'){ouiSel=new Set(ds);renderOUI();}
+    else{selected.clear();ds.forEach(d=>selected.add(d));if(active==='lily')renderLily();else if(active==='canal')renderCanal();else render();}
+    paint();return true;
+  }
+  function activate(v){
+    active=v;selectedMonth='';q('actionDateError').hidden=true;q('actionDayPicker').open=false;
+    if(!state.has(v))state.set(v,new Set(v==='oui'?pool().filter(d=>ouiSel.has(d)):pool()));
+    apply([...state.get(v)]);paint();safeSet('actions-last-view',v);if(small())collapse(true);
+  }
+  nav.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)activate(b.dataset.v);});
+  q('actionMonth').addEventListener('change',e=>{selectedMonth=e.target.value;apply(pool().filter(d=>!selectedMonth||month(d)===selectedMonth));});
+  q('actionDateForm').addEventListener('submit',e=>{e.preventDefault();const from=q('actionFrom').value,to=q('actionTo').value;if(from>to){q('actionDateError').textContent='A data inicial precisa ser anterior ou igual à data final.';q('actionDateError').hidden=false;return;}const ds=pool().filter(d=>iso(d)>=from&&iso(d)<=to);selectedMonth=from.slice(0,7)===to.slice(0,7)?from.slice(0,7):'';apply(ds);});
+  q('actionAllDates').addEventListener('click',()=>{selectedMonth='';apply(pool());});
+  q('actionMonthDays').addEventListener('click',()=>apply(pool().filter(d=>!selectedMonth||month(d)===selectedMonth)));
+  q('actionDays').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;const ds=new Set(selectedDates());if(e.target.checked)ds.add(e.target.value);else ds.delete(e.target.value);if(!apply([...ds]))e.target.checked=true;});
+  q('actionOuiPresets').addEventListener('click',e=>{const b=e.target.closest('[data-period]');if(!b)return;selectedMonth='';apply(pool().filter(d=>b.dataset.period==='post'?ODN(d)>=OINI:ODN(d)<OINI));});
+  document.addEventListener('click',e=>{if(!q('actionDayPicker').contains(e.target))q('actionDayPicker').open=false;});
+  const remembered=safeGet('actions-last-view');const initial=remembered&&TABS[remembered]?remembered:S17.dates.length?'sacola17':'sacola';
+  const initialButton=[...nav.querySelectorAll('.tab')].find(b=>b.dataset.v===initial);if(initialButton)initialButton.click();else{activate('sacola');paint();}
+})();
+
+/* ACTION_UI_END */
 </script>
 
 </body></html>
