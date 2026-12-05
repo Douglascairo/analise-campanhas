@@ -411,6 +411,7 @@ html.dl-ok .xbtn{display:inline-flex}
 }
 
 
+
 /* ACTION_LAYOUT_START */
 /* Controle de ações — navegação e calendário, sem alterar os dados. */
 body{margin:0;--nav-width:248px}
@@ -2561,6 +2562,7 @@ renderCanal();
 renderOUI(); renderRouge();
 
 
+
 /* ACTION_UI_START */
 /* Progressive enhancement: keeps existing calculations and export handlers. */
 (function refineActionDashboard(){
@@ -2576,8 +2578,13 @@ renderOUI(); renderRouge();
   const sortDates=ds=>[...new Set(ds)].sort((a,b)=>iso(a).localeCompare(iso(b)));
   const sidebar=document.createElement('aside');
   sidebar.id='actionSidebar';sidebar.className='action-sidebar';sidebar.setAttribute('aria-label','Navegação principal');
-  sidebar.innerHTML='<div class="action-sidebar-brand">sfera<small>MULTIFRANQUIAS</small></div><details class="action-nav-group" open><summary>Ações</summary></details><div class="action-nav-foot">Controle de ações<br>Campanhas, vendas e estoque</div>';
+  sidebar.innerHTML='<div class="action-sidebar-brand">sfera<small>MULTIFRANQUIAS</small></div><details class="action-nav-group"><summary>Ações</summary></details><div class="action-nav-foot">Controle de ações<br>Campanhas, vendas e estoque</div>';
   document.body.prepend(sidebar);sidebar.querySelector('details').appendChild(nav);
+  // Every newly registered menu starts closed; user toggles remain untouched.
+  const initializedMenus=new WeakSet();
+  function initializeMenus(){sidebar.querySelectorAll('details').forEach(menu=>{if(!initializedMenus.has(menu)){menu.open=false;initializedMenus.add(menu);}});}
+  initializeMenus();
+  new MutationObserver(initializeMenus).observe(sidebar,{childList:true,subtree:true});
   nav.setAttribute('aria-label','Selecionar ação');
   const scrim=document.createElement('button');scrim.className='action-scrim';scrim.setAttribute('aria-label','Fechar menu');scrim.tabIndex=-1;document.body.appendChild(scrim);
   const toggle=document.createElement('button');toggle.id='actionNavToggle';toggle.className='nav-toggle';toggle.type='button';toggle.setAttribute('aria-controls','actionSidebar');
