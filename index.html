@@ -416,6 +416,9 @@ html.dl-ok .xbtn{display:inline-flex}
 
 
 
+
+
+
 /* ACTION_LAYOUT_START */
 /* Controle de ações — navegação e calendário, sem alterar os dados. */
 body{margin:0;--nav-width:248px}
@@ -510,10 +513,17 @@ main.wrap{padding-top:24px}
 .cm-store-popover{position:absolute;right:0;top:48px;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;box-shadow:var(--shadow);z-index:22;width:290px;padding:14px;max-height:420px;overflow:auto}
 #cmStoreOptions label{display:flex;align-items:center;gap:9px;padding:7px 0;color:var(--fg);font-weight:400}#cmStoreOptions input{min-height:0;width:17px;height:17px;accent-color:var(--blue)}#cmStoreOptions small{margin-left:auto;color:var(--faint);font-size:11px}
 .cm-source{color:var(--muted);font-size:13px;line-height:1.7;margin:-4px 0 18px}.cm-source strong{color:var(--blue-ink)}.cm-source small{display:block;font-size:12px}
-.cm-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:24px}.cm-kpis article{padding:20px;border:1px solid var(--line);background:var(--surface);border-radius:12px}
+.cm-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:24px}.cm-kpis article{padding:20px;border:1px solid var(--line);background:var(--surface);border-radius:12px}
 .cm-kpis article>span,.cm-gap-cards article>span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.035em;font-weight:600;display:block}
 .cm-kpis strong{font:600 clamp(21px,1.8vw,29px)/1.3 var(--fontD);display:block;margin:10px 0 6px;letter-spacing:-.02em}.cm-kpis small{color:var(--muted);font-size:12px}
 .cm-positive{color:var(--cm-green)}.cm-negative{color:var(--cm-red)}
+.cm-kpis .cm-kpi-comparison{display:block;margin-top:7px;font-size:11px;line-height:1.5}
+.cm-gap-detail{margin-top:22px;padding:20px;border:1px solid var(--blue);border-radius:12px;background:var(--surface)}
+.cm-detail-actions{display:flex;gap:8px;flex-wrap:wrap}
+#view-commercial .cm-supervisor-link{border:0;background:none;padding:0;text-align:left;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.cm-increment-summary{display:flex;gap:20px;align-items:center;flex-wrap:wrap;background:var(--blue-soft);padding:16px;border-radius:8px;margin-bottom:17px}
+.cm-increment-summary>span{font-size:12px;color:var(--muted);flex:1;min-width:160px}.cm-increment-summary strong{display:block;font:600 23px var(--fontD);color:var(--blue-ink);margin-top:7px}.cm-increment-summary small{font-size:11px;color:var(--muted);max-width:230px}
+.cm-increment-note{font-size:12px;color:var(--muted);line-height:1.75;margin:15px 0 0}.cm-potential{color:var(--blue-ink);font-weight:600}
 .cm-section-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px}.cm-section-heading h3{font:600 22px var(--fontD);margin:3px 0 7px;letter-spacing:-.02em}.cm-section-heading p{color:var(--muted);font-size:13px;line-height:1.5;margin:0}
 .cm-section-heading .cm-eyebrow{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue-ink);font-weight:700}
 .cm-key{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:11px;color:var(--muted)}.cm-key i{display:block;width:9px;height:9px;border-radius:3px}.cm-key i.good{background:var(--cm-green)}.cm-key i.bad{background:var(--cm-red)}.cm-key i.missing{background:#a0aeb9}
@@ -533,9 +543,10 @@ main.wrap{padding-top:24px}
 .cm-table-tools label{min-width:220px}.cm-table-tools>span{margin-left:auto;font-size:12px;color:var(--muted)}
 .cm-method{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:19px 22px;color:var(--muted);font-size:13px;line-height:1.75}.cm-method summary{font-weight:600;cursor:pointer;color:var(--blue-ink)}
 #cmExportStatus{font-size:13px;color:var(--muted)}
-@media(max-width:1200px){.cm-target-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.cm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1200px){.cm-target-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.cm-target-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cm-gap-cards{grid-template-columns:1fr}.cm-toolbar{padding:16px}.cm-panel{padding:16px}.cm-section-heading{align-items:start;flex-direction:column}.cm-toolbar>label{flex:1;min-width:145px}.cm-section-heading h3{font-size:20px}.cm-kpis{gap:9px}.cm-kpis article{padding:14px}.cm-kpis strong{font-size:20px}.cm-disparity-controls p{flex-basis:100%}.cm-target-grid{gap:8px}.cm-target{padding:12px}.cm-target>div:first-child{flex-direction:column;gap:4px}}
-@media print{.cm-toolbar,.cm-section-heading button,.cm-table-tools,.cm-method{display:none!important}.cm-table-scroll{overflow:visible;max-height:none}.cm-panel{box-shadow:none;break-inside:avoid}.cm-kpis{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:700px){.cm-kpis{grid-template-columns:1fr}.cm-gap-detail{padding:12px}}
+@media print{.cm-toolbar,.cm-section-heading button,.cm-table-tools,.cm-method{display:none!important}.cm-table-scroll{overflow:visible;max-height:none}.cm-panel{box-shadow:none;break-inside:avoid}.cm-kpis{grid-template-columns:repeat(3,1fr)}}
 
 /* COMMERCIAL_CSS_END */
 
@@ -2622,6 +2633,9 @@ renderOUI(); renderRouge();
 
 
 
+
+
+
 /* ACTION_UI_START */
 /* Progressive enhancement: keeps existing calculations and export handlers. */
 (function refineActionDashboard(){
@@ -2775,8 +2789,40 @@ const COMMERCIAL_DATA={"schema":1,"snapshots":[{"date":"2026-12-03","file":"Buss
     }
     return out.sort((a,b)=>b.gap-a.gap);
   }
+  const INCREMENT_COLUMNS=new Set([11,13,14,33,34]);
+  function itemBasis(row){
+    const h=row.v[7],pa=row.v[13],revenue=row.v[4];
+    const pieces=valid(h)&&h>0&&valid(pa)&&pa>0?h*pa:null;
+    const avgPrice=valid(revenue)&&revenue>0?ratio(revenue,pieces):null;
+    return {base:h,pieces,avgPrice};
+  }
+  function potential(row,metric,target,{goal=false}={}){
+    if(!INCREMENT_COLUMNS.has(metric.c))return null;
+    const basis=itemBasis(row),actual=row.v[metric.c];
+    if(!valid(actual)||!valid(target)||!valid(basis.base)||basis.base<=0)return {...basis,gain:null,units:null};
+    const gap=metric.op==='<'?actual-target:target-actual;
+    if(gap<0||gap===0&&(!goal||metric.op==='>='))return {...basis,gain:0,units:0};
+    if(metric.c===11)return {...basis,gain:Math.max(0,gap)*basis.base,units:null};
+    let units=Math.max(0,gap)*basis.base;
+    // Minimal whole additional items/conversions to satisfy strict goal rules.
+    if(goal)units=metric.op==='>'||metric.op==='<'?Math.floor(units+1e-8)+1:Math.ceil(units-1e-8);
+    const unitPrice=metric.c===33?34.90:metric.c===34?17.90:basis.avgPrice;
+    return {...basis,units,gain:valid(unitPrice)?units*unitPrice:null,unitPrice};
+  }
+  function rankStores(rows,metric){
+    return [...rows].sort((a,b)=>{
+      const x=a.v[metric.c],y=b.v[metric.c];
+      if(!valid(x))return valid(y)?1:a.name.localeCompare(b.name);
+      if(!valid(y))return -1;
+      return (metric.op==='<'?x-y:y-x)||a.name.localeCompare(b.name);
+    });
+  }
+  function tkmEffect(v){
+    const delta=valid(v[11])&&valid(v[9])?v[11]-v[9]:null;
+    return {delta,variation:valid(ratio(v[11],v[9]))?v[11]/v[9]-1:null,gain:valid(delta)&&valid(v[7])?delta*v[7]:null};
+  }
   // Exposed for the independent arithmetic checks; no raw data mutation.
-  const core={METRICS,DISPARITY,ORDER,ADDITIVE,valid,ratio,meet,consolidate,disparities};
+  const core={METRICS,DISPARITY,ORDER,ADDITIVE,valid,ratio,meet,consolidate,disparities,INCREMENT_COLUMNS,itemBasis,potential,rankStores,tkmEffect};
   if(typeof module!=='undefined'&&module.exports)module.exports=core;
   if(typeof document==='undefined'||typeof COMMERCIAL_DATA==='undefined')return;
   if(!document.getElementById('actionSidebar')||document.getElementById('view-commercial'))return;
@@ -2806,6 +2852,7 @@ const COMMERCIAL_DATA={"schema":1,"snapshots":[{"date":"2026-12-03","file":"Buss
       <div class="cm-disparity-controls"><label>Indicador<select id="cmGapMetric" aria-label="Indicador de disparidade"></select></label><label id="cmThresholdLabel">Alertar a partir de<input id="cmThreshold" type="number" min="0" step="0.1" aria-label="Limite de disparidade"></label><p id="cmGapExplanation"></p></div>
       <div id="cmDisparityCards" class="cm-gap-cards"></div>
       <div class="cm-table-scroll"><table id="cmGapTable"><thead><tr><th>Supervisora</th><th>Lojas com dado</th><th>Melhor resultado</th><th>Loja a desenvolver</th><th>Mediana</th><th>Amplitude</th><th>Fora da meta</th></tr></thead><tbody id="cmGapBody"></tbody></table></div>
+      <div id="cmGapDetail" class="cm-gap-detail" hidden></div>
       <div id="cmPriorities" class="cm-priorities"></div>
     </section>
     <section class="cm-panel"><div class="cm-section-heading"><div><p class="cm-eyebrow">Comparativo de supervisão</p><h3>Resultado por supervisora</h3><p>Totais oficiais quando a supervisão está completa; o filtro de lojas também se aplica aqui.</p></div></div><div class="cm-table-scroll"><table id="cmSupTable"><thead id="cmSupHead"></thead><tbody id="cmSupBody"></tbody></table></div></section>
@@ -2822,7 +2869,7 @@ const COMMERCIAL_DATA={"schema":1,"snapshots":[{"date":"2026-12-03","file":"Buss
   q('actionSidebar').insertBefore(group,q('actionSidebar').querySelector('.action-nav-foot'));
   const references=data.snapshots.map(s=>s.date).sort();
   let reference=references.at(-1),periodName='month',supervisor='',storeSelection=null,search='',columns='result',sortColumn=4,descending=true;
-  let gapMetric=METRICS[0],threshold=gapMetric.gap,latestRows=[],latestGaps=[],active=false;
+  let gapMetric=METRICS[0],threshold=gapMetric.gap,latestRows=[],latestGaps=[],active=false,gapSupervisor='';
   const snapshot=()=>data.snapshots.find(s=>s.date===reference);
   const period=()=>snapshot().periods[periodName];
   const available=()=>period().rows.filter(r=>!supervisor||r.sup===supervisor);
@@ -2860,6 +2907,27 @@ const COMMERCIAL_DATA={"schema":1,"snapshots":[{"date":"2026-12-03","file":"Buss
       return '<tr><th scope="row" title="'+esc(t.method)+'">'+esc(sup)+'<small>'+a.length+' lojas'+(t.approx.length?' · ≈ seleção parcial':'')+'</small></th>'+cols.map(c=>valueCell(t.v[c],c,t.approx.includes(c)?'≈ ':'' )).join('')+'</tr>';
     }).join('');
   }
+  function rankingData(sup){
+    const rows=rankStores(selected().filter(r=>r.sup===sup),gapMetric);
+    const leader=rows.find(r=>valid(r.v[gapMetric.c]));
+    return {rows,leader,items:rows.map(r=>({r,meta:potential(r,gapMetric,gapMetric.t,{goal:true}),best:potential(r,gapMetric,leader?.v[gapMetric.c])}))};
+  }
+  function renderGapDetail(){
+    const panel=q('cmGapDetail');
+    if(!gapSupervisor||!selected().some(r=>r.sup===gapSupervisor)){panel.hidden=true;return;}
+    const {rows,leader,items}=rankingData(gapSupervisor),hasIncrement=INCREMENT_COLUMNS.has(gapMetric.c),hasPrice=[13,14].includes(gapMetric.c);
+    const moneyCell=x=>'<td data-v="'+(valid(x)?x:'')+'" class="cm-potential">'+(valid(x)?'≈ '+currency.format(x):'—')+'</td>';
+    const total=field=>{const a=items.map(i=>i[field]?.gain).filter(valid);return a.length?a.reduce((a,b)=>a+b,0):null;};
+    const count=items.filter(i=>valid(i.meta?.gain)&&valid(i.best?.gain)).length;
+    panel.hidden=false;
+    panel.innerHTML='<div class="cm-section-heading"><div><p class="cm-eyebrow">Ranking da supervisão</p><h3>'+esc(gapSupervisor)+' · '+esc(gapMetric.n)+'</h3><p>'+(gapMetric.op==='<'?'Menor percentual primeiro: Boleto 1 melhora quando cai.':'Do maior resultado ao menor.')+' Referência: '+(leader?esc(leader.name)+' · '+fmt(leader.v[gapMetric.c],gapMetric.c):'sem informação')+'.</p></div><div class="cm-detail-actions"><button type="button" data-cm-export-ranking>Exportar ranking · Excel</button><button type="button" data-cm-close-ranking aria-label="Fechar ranking">Fechar</button></div></div>'+
+      (hasIncrement?'<div class="cm-increment-summary"><span>Potencial até a meta<strong>≈ '+fmt(total('meta'),4)+'</strong></span><span>Potencial até o líder<strong>≈ '+fmt(total('best'),4)+'</strong></span><small>'+count+' de '+rows.length+' lojas com base para os dois cenários · cenários alternativos, não somar.</small></div>':'')+
+      '<div class="cm-table-scroll"><table id="cmRankingTable"><thead><tr><th>Loja / posição</th><th>'+esc(gapMetric.n)+'</th><th>Meta</th><th>Distância até o líder'+(gapMetric.f==='pct'?' (p.p.)':'')+'</th>'+(hasIncrement?'<th>Boletos atuais (H)</th>'+(hasPrice?'<th>Peças ≈ P.A. × boletos</th><th>Preço médio ≈ E / peças</th>':'')+'<th>Incremento até meta (R$)</th><th>Incremento até líder (R$)</th>':'')+(gapMetric.c===35?'<th>Respostas NPS</th>':'')+'</tr></thead><tbody>'+items.map(({r,meta,best},i)=>{
+        const distance=leader&&valid(r.v[gapMetric.c])?Math.abs(leader.v[gapMetric.c]-r.v[gapMetric.c]):null;
+        return '<tr><th scope="row"><small>#'+(i+1)+' · PDV '+r.v[2]+'</small>'+esc(r.name)+'</th>'+valueCell(r.v[gapMetric.c],gapMetric.c)+'<td>'+(gapMetric.t!==undefined?goal(gapMetric):'—')+'</td><td>'+(!valid(distance)?'—':gapMetric.f==='pct'?nf.format(distance*100)+' p.p.':fmt(distance,gapMetric.c))+'</td>'+(hasIncrement?'<td>'+fmt(r.v[7],7)+'</td>'+(hasPrice?'<td>'+fmt(itemBasis(r).pieces,13)+'</td><td>'+fmt(itemBasis(r).avgPrice,4)+'</td>':'')+moneyCell(meta?.gain)+moneyCell(best?.gain):'')+(gapMetric.c===35?'<td>'+nf.format([36,37,38].reduce((n,c)=>n+(r.v[c]||0),0))+'</td>':'')+'</tr>';
+      }).join('')+'</tbody></table></div>'+
+      (hasIncrement?'<p class="cm-increment-note"><strong>Estimativas de oportunidade:</strong> TKM = diferença de ticket × boletos (H). P.A. = peças adicionais × preço médio da loja; peças ≈ P.A. (N) × boletos (H) e preço médio = venda líquida (E) / peças. Turbo: R$ 34,90 por item; Promo: R$ 17,90. B1: converter um boleto de 1 peça em 2 adiciona uma peça ao preço médio da loja. Para a meta, usa o mínimo de peças/conversões inteiras para ficar acima do patamar (B1 abaixo de 30%; TKM aceita igualdade). Para igualar o líder, usa a diferença proporcional estimada. Boletos H são base aproximada para GI e TKM sem fluxo, pois o arquivo não traz seus denominadores específicos. Ausência de base fica em branco; loja que já supera o cenário tem incremento zero. Cenários independentes e sem garantia de faturamento.</p>':'');
+  }
   function renderDisparities(rows){
     latestGaps=disparities(rows,gapMetric,threshold);
     const unit=gapMetric.f==='pct'?'p.p.':gapMetric.f==='money'?'R$':'pontos';
@@ -2867,18 +2935,23 @@ const COMMERCIAL_DATA={"schema":1,"snapshots":[{"date":"2026-12-03","file":"Buss
     q('cmGapExplanation').textContent='Alerta quando a distância entre o maior e o menor resultado for ≥ '+gapFmt(threshold)+'. '+(gapMetric.op==='<'?'Menor é melhor.':'Maior é melhor.')+' Critério de gestão ajustável; não é uma meta adicional.';
     const critical=latestGaps.filter(g=>g.alert),all=rows.filter(r=>valid(r.v[gapMetric.c]));
     q('cmDisparityCards').innerHTML='<article><span>Supervisões em alerta</span><strong>'+critical.length+' / '+latestGaps.length+'</strong><small>Com pelo menos duas lojas informadas</small></article><article><span>Maior distância no recorte</span><strong>'+(latestGaps.length?gapFmt(latestGaps[0].gap):'—')+'</strong><small>'+esc(latestGaps[0]?.sup||'Sem base comparável')+'</small></article><article><span>Lojas fora da meta</span><strong>'+(gapMetric.t!==undefined?all.filter(r=>meet(r.v[gapMetric.c],gapMetric)===false).length+' / '+all.length:'—')+'</strong><small>'+esc(gapMetric.n)+'</small></article>';
-    q('cmGapBody').innerHTML=latestGaps.length?latestGaps.map(g=>'<tr><th>'+esc(g.sup)+(g.alert?'<small class="cm-alert-text">Disparidade em alerta</small>':'<small>Dentro do limite</small>')+'</th><td>'+g.n+'</td><td>'+esc(g.best.name)+'<strong>'+fmt(g.best.v[gapMetric.c],gapMetric.c)+'</strong></td><td>'+esc(g.worst.name)+'<strong>'+fmt(g.worst.v[gapMetric.c],gapMetric.c)+'</strong></td><td>'+fmt(g.median,gapMetric.c)+'</td><td class="'+(g.alert?'bad':'')+'">'+gapFmt(g.gap)+'</td><td>'+(gapMetric.t!==undefined?g.below+' / '+g.n:'Sem meta definida')+'</td></tr>').join(''):'<tr><td colspan="7">Selecione pelo menos duas lojas da mesma supervisora para comparar.</td></tr>';
+    q('cmGapBody').innerHTML=latestGaps.length?latestGaps.map(g=>'<tr><th><button class="cm-supervisor-link" type="button" data-cm-supervisor="'+esc(g.sup)+'" aria-expanded="'+(gapSupervisor===g.sup)+'" aria-controls="cmGapDetail">'+esc(g.sup)+' '+(gapSupervisor===g.sup?'−':'+')+'</button>'+(g.alert?'<small class="cm-alert-text">Disparidade em alerta</small>':'<small>Dentro do limite</small>')+'</th><td>'+g.n+'</td><td>'+esc(g.best.name)+'<strong>'+fmt(g.best.v[gapMetric.c],gapMetric.c)+'</strong></td><td>'+esc(g.worst.name)+'<strong>'+fmt(g.worst.v[gapMetric.c],gapMetric.c)+'</strong></td><td>'+fmt(g.median,gapMetric.c)+'</td><td class="'+(g.alert?'bad':'')+'">'+gapFmt(g.gap)+'</td><td>'+(gapMetric.t!==undefined?g.below+' / '+g.n:'Sem meta definida')+'</td></tr>').join(''):'<tr><td colspan="7">Selecione pelo menos duas lojas da mesma supervisora para comparar.</td></tr>';
     const priorities=[];
     for(const m of METRICS){for(const g of disparities(rows,m)){if(!g.alert||!g.below)continue;priorities.push({m,g,score:g.gap/m.gap});}}
     priorities.sort((a,b)=>b.score-a.score);
     q('cmPriorities').innerHTML='<h4>Onde atuar primeiro</h4>'+(priorities.length?priorities.slice(0,5).map(({m,g})=>'<p><strong>'+esc(g.sup)+' · '+esc(m.n)+'</strong> — '+esc(g.worst.name)+' em '+fmt(g.worst.v[m.c],m.c)+'; referência interna: '+esc(g.best.name)+' em '+fmt(g.best.v[m.c],m.c)+'. '+g.below+' de '+g.n+' lojas fora da meta'+(m.c===35?' · confira a quantidade de respostas de NPS':'')+'.</p>').join(''):'<p>Não há combinação de disparidade elevada e meta não atingida nos indicadores com informação deste recorte.</p>');
+    renderGapDetail();
   }
   function render(){
     const s=snapshot(),rows=selected(),t=consolidate(period(),rows);latestRows=rows;
     const text=periodName==='month'?'Acumulado de 01/'+date(reference).slice(3)+' até '+date(reference):'Resultado de '+date(reference);
     q('cmSource').innerHTML='<strong>'+esc(text)+'</strong> · '+rows.length+' de '+period().rows.length+' lojas · '+esc(s.file)+'<small>'+esc(t.method)+'. Acumulados são fotografias do mês; não são somados entre arquivos.</small>';
-    const cards=[{c:4,label:'Venda líquida atual',sub:'Após trocas'},{c:3,label:'Venda líquida LY',sub:'Mesmo período do ano anterior'},{c:5,label:'Variação vs. LY',sub:'Venda líquida atual / LY − 1'},{c:15,label:'GMV atual',sub:'Inclui clique e retire · coluna P'},{c:16,label:'Meta PEF do período',sub:'Coluna Q'},{c:17,label:'Desvio vs. PEF',sub:valid(t.v[17])?'Atingimento: '+pct.format(1+t.v[17]):'Meta ausente ou zero'},{c:11,label:'TKM sem ação de fluxo',sub:'Meta ≥ R$ 170,00 · coluna L'},{c:7,label:'Boletos atuais',sub:'Base informada na Bússola'}];
-    q('cmKpis').innerHTML=cards.map(k=>'<article><span>'+k.label+'</span><strong class="'+([5,17].includes(k.c)&&valid(t.v[k.c])?(t.v[k.c]>=0?'cm-positive':'cm-negative'):'')+'">'+(t.approx.includes(k.c)?'≈ ':'')+fmt(t.v[k.c],k.c)+'</strong><small>'+k.sub+'</small></article>').join('');
+    const cards=[{c:4,label:'Venda líquida atual',sub:'Após trocas'},{c:3,label:'Venda líquida LY',sub:'Mesmo período do ano anterior'},{c:5,label:'Variação vs. LY',sub:'Venda líquida atual / LY − 1'},{c:15,label:'GMV atual',sub:'Inclui clique e retire · coluna P'},{c:16,label:'Meta PEF do período',sub:'Coluna Q'},{c:17,label:'Variação vs. PEF',sub:valid(t.v[17])?'Atingimento: '+pct.format(1+t.v[17]):'Meta ausente ou zero'}];
+    const effect=tkmEffect(t.v),deltaH=valid(t.v[7])&&valid(t.v[6])?t.v[7]-t.v[6]:null;
+    q('cmKpis').innerHTML=cards.map(k=>'<article><span>'+k.label+'</span><strong class="'+([5,17].includes(k.c)&&valid(t.v[k.c])?(t.v[k.c]>=0?'cm-positive':'cm-negative'):'')+'">'+(t.approx.includes(k.c)?'≈ ':'')+fmt(t.v[k.c],k.c)+'</strong><small>'+k.sub+'</small></article>').join('')+
+      '<article><span>TKM atual × meta × LY</span><strong class="'+(meet(t.v[11],METRICS[0])===false?'cm-negative':'')+'">'+(t.approx.includes(11)?'≈ ':'')+fmt(t.v[11],11)+'</strong><small>Meta ≥ R$ 170,00 · atual: coluna L</small><small class="cm-kpi-comparison">LY (J): '+fmt(t.v[9],9)+' · variação: '+fmt(effect.variation,5)+'</small></article>'+
+      '<article><span>Impacto estimado do TKM vs. LY</span><strong class="'+(valid(effect.gain)?effect.gain>=0?'cm-positive':'cm-negative':'')+'">'+(valid(effect.gain)?'≈ ':'')+fmt(effect.gain,4)+'</strong><small>Diferença de TKM: '+fmt(effect.delta,11)+' × '+fmt(t.v[7],7)+' boletos atuais</small><small class="cm-kpi-comparison">L sem fluxo × J LY geral: bases distintas</small></article>'+
+      '<article><span>Boletos atuais × LY</span><strong>'+fmt(t.v[7],7)+'</strong><small>LY: '+fmt(t.v[6],6)+' · variação: '+fmt(t.v[8],8)+'</small><small class="cm-kpi-comparison">'+(valid(deltaH)?(deltaH>=0?'+':'')+nf.format(deltaH)+' boletos no período':'Sem base de comparação LY')+'</small></article>';
     q('cmTargets').innerHTML=METRICS.map(m=>{
       const a=rows.filter(r=>valid(r.v[m.c])),good=a.filter(r=>meet(r.v[m.c],m)).length,missing=rows.length-a.length;
       const responses=rows.reduce((n,r)=>n+[36,37,38].reduce((a,c)=>a+(r.v[c]||0),0),0);
@@ -2918,6 +2991,8 @@ const COMMERCIAL_DATA={"schema":1,"snapshots":[{"date":"2026-12-03","file":"Buss
   q('cmGapMetric').addEventListener('change',e=>{gapMetric=DISPARITY.find(m=>m.c===+e.target.value);threshold=gapMetric.gap;thresholdInput();renderDisparities(selected());});
   q('cmThreshold').addEventListener('input',e=>{if(e.target.value===''||!valid(+e.target.value)||+e.target.value<0)return;threshold=+e.target.value/(gapMetric.f==='pct'?100:1);renderDisparities(selected());});
   q('cmStoreHead').addEventListener('click',e=>{e.stopPropagation();const th=e.target.closest('[data-cm-col]');if(!th)return;const c=+th.dataset.cmCol;descending=c===sortColumn?!descending:true;sortColumn=c;renderStores(shown());});
+  q('cmGapBody').addEventListener('click',e=>{const b=e.target.closest('[data-cm-supervisor]');if(!b)return;gapSupervisor=gapSupervisor===b.dataset.cmSupervisor?'':b.dataset.cmSupervisor;renderDisparities(selected());if(gapSupervisor)q('cmGapDetail').scrollIntoView({behavior:'smooth',block:'nearest'});});
+  q('cmGapDetail').addEventListener('click',e=>{if(e.target.closest('[data-cm-close-ranking]')){gapSupervisor='';renderDisparities(selected());}else if(e.target.closest('[data-cm-export-ranking]'))exportFile([rankingSheet(gapSupervisor),incrementNotesSheet()]);});
   const exportFile=async sheets=>{
     q('cmExportStatus').textContent='Preparando arquivo…';
     try{
@@ -2931,7 +3006,12 @@ const COMMERCIAL_DATA={"schema":1,"snapshots":[{"date":"2026-12-03","file":"Buss
       {name:'Metas',head:['Indicador','Regra','Meta','Resultado do recorte','Base'],rows:METRICS.map(m=>[m.n,m.op,m.t,t.v[m.c],t.approx.includes(m.c)?'Estimativa ponderada por boletos':t.method])},
       {name:'Fonte',head:['Campo','Informação'],rows:[['Arquivo',snapshot().file],['Referência',reference],['Visão',periodName],['Consolidação',t.method],['Coluna R','Desvio vs PEF = P/Q - 1; atingimento = 1 + R'],['Dados ausentes','Células vazias não foram convertidas em zero']]}]);
   });
-  q('cmExportDisparity').addEventListener('click',()=>exportFile([{name:'Disparidades',head:['Supervisora','Indicador','Lojas com dado','Melhor loja','Melhor valor','Loja a desenvolver','Valor a desenvolver','Mediana','Amplitude','Limite de alerta','Alerta','Lojas fora da meta'],rows:latestGaps.map(g=>[g.sup,gapMetric.n,g.n,g.best.name,g.best.v[gapMetric.c],g.worst.name,g.worst.v[gapMetric.c],g.median,g.gap,threshold,g.alert?'Sim':'Não',gapMetric.t!==undefined?g.below:null]),pct:gapMetric.f==='pct'?[4,6,7,8,9]:[],money:gapMetric.f==='money'?[4,6,7,8,9]:[]}]));
+  function rankingSheet(sup){
+    const {items,leader}=rankingData(sup),inc=INCREMENT_COLUMNS.has(gapMetric.c);
+    return {name:'Ranking '+sup,head:['Supervisora','Posição','Loja','PDV','Indicador','Resultado','Meta (patamar)','Loja referência','Valor líder','Distância até líder','Boletos (H)',...(inc?['Peças estimadas (N x H)','Preço médio estimado (E/peças)','Incremento até meta (R$)','Incremento até líder (R$)','Itens/conversões até meta','Itens/conversões até líder']:[])],rows:items.map(({r,meta,best},i)=>[sup,i+1,r.name,r.v[2],gapMetric.n,r.v[gapMetric.c],gapMetric.t??null,leader?.name??'',leader?.v[gapMetric.c]??null,leader&&valid(r.v[gapMetric.c])?Math.abs(leader.v[gapMetric.c]-r.v[gapMetric.c]):null,r.v[7],...(inc?[itemBasis(r).pieces,itemBasis(r).avgPrice,meta?.gain??null,best?.gain??null,meta?.units??null,best?.units??null]:[])]),pct:gapMetric.f==='pct'?[5,6,8,9]:[],money:[...(gapMetric.f==='money'?[5,6,8,9]:[]),...(inc?[12,13,14]:[])]};
+  }
+  function incrementNotesSheet(){return {name:'Cálculo dos cenários',head:['Premissa','Regra'],rows:[['Base','Estimativas com boletos H; denominadores específicos de GI e TKM sem fluxo não disponíveis'],['TKM','(TKM alvo - L atual) x H; diferença negativa gera potencial zero'],['Peças','P.A. N x boletos H (peças derivadas, não contagem independente)'],['Preço médio','Venda líquida atual E / peças estimadas'],['P.A.','Peças adicionais x preço médio da própria loja'],['Turbo','Itens adicionais x R$ 34,90'],['Promo','Itens adicionais x R$ 17,90'],['B1','Cada conversão de 1 peça para 2 acrescenta 1 peça ao preço médio da loja'],['Meta','Mínimo inteiro de itens/conversões para superar o patamar; B1 deve ficar abaixo de 30%; TKM aceita igualdade'],['Líder','Equivalência proporcional ao melhor indicador dentro da mesma supervisora e recorte'],['Ranking B1','Menor percentual primeiro; nos demais indicadores, maior primeiro'],['Cenários','Alternativos: não somar potencial da meta ao potencial do líder nem somar entre indicadores'],['TKM vs LY','L atual sem ação de fluxo x J LY geral: bases diferentes; efeito = (L-J) x H, pode ser negativo'],['Fonte',snapshot().file]]};}
+  q('cmExportDisparity').addEventListener('click',()=>exportFile([{name:'Disparidades',head:['Supervisora','Indicador','Lojas com dado','Melhor loja','Melhor valor','Loja a desenvolver','Valor a desenvolver','Mediana','Amplitude','Limite de alerta','Alerta','Lojas fora da meta'],rows:latestGaps.map(g=>[g.sup,gapMetric.n,g.n,g.best.name,g.best.v[gapMetric.c],g.worst.name,g.worst.v[gapMetric.c],g.median,g.gap,threshold,g.alert?'Sim':'Não',gapMetric.t!==undefined?g.below:null]),pct:gapMetric.f==='pct'?[4,6,7,8,9]:[],money:gapMetric.f==='money'?[4,6,7,8,9]:[]},...(gapSupervisor?[rankingSheet(gapSupervisor)]:latestGaps.map(g=>rankingSheet(g.sup))),incrementNotesSheet()]));
   storeOptions();render();
   if(location.hash==='#comercial')activate();
 })();
