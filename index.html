@@ -419,6 +419,9 @@ html.dl-ok .xbtn{display:inline-flex}
 
 
 
+
+
+
 /* ACTION_LAYOUT_START */
 /* Controle de ações — navegação e calendário, sem alterar os dados. */
 body{margin:0;--nav-width:248px}
@@ -541,6 +544,7 @@ main.wrap{padding-top:24px}
 #view-commercial td.good{background:var(--cm-green-bg);color:var(--cm-green)}#view-commercial td.bad{background:var(--cm-red-bg);color:var(--cm-red)}#view-commercial td.missing{background:var(--cm-grey-bg);color:var(--faint)}
 .cm-alert-text{color:var(--cm-red)!important}.cm-priorities{background:var(--surface-2);border-radius:9px;padding:16px 18px;margin-top:20px}.cm-priorities h4{margin:0 0 10px;font-size:14px}.cm-priorities p{font-size:12px;line-height:1.7;margin:6px 0;color:var(--muted)}
 .cm-table-tools label{min-width:220px}.cm-table-tools>span{margin-left:auto;font-size:12px;color:var(--muted)}
+.cm-heat-summary{font-size:13px;color:var(--blue-ink);line-height:1.6;margin:0 0 16px;font-weight:600}.cm-heat-note{font-size:12px;line-height:1.7;color:var(--muted);margin:14px 0 0}
 .cm-method{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:19px 22px;color:var(--muted);font-size:13px;line-height:1.75}.cm-method summary{font-weight:600;cursor:pointer;color:var(--blue-ink)}
 #cmExportStatus{font-size:13px;color:var(--muted)}
 @media(max-width:1200px){.cm-target-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -2636,6 +2640,9 @@ renderOUI(); renderRouge();
 
 
 
+
+
+
 /* ACTION_UI_START */
 /* Progressive enhancement: keeps existing calculations and export handlers. */
 (function refineActionDashboard(){
@@ -2821,8 +2828,12 @@ const COMMERCIAL_DATA={"schema":1,"snapshots":[{"date":"2026-12-03","file":"Buss
     const delta=valid(v[11])&&valid(v[9])?v[11]-v[9]:null;
     return {delta,variation:valid(ratio(v[11],v[9]))?v[11]/v[9]-1:null,gain:valid(delta)&&valid(v[7])?delta*v[7]:null};
   }
+  function outsideGoal(rows,metric,sup=''){
+    return rows.filter(r=>(!sup||r.sup===sup)&&meet(r.v[metric.c],metric)===false)
+      .sort((a,b)=>(metric.op==='<'?b.v[metric.c]-a.v[metric.c]:a.v[metric.c]-b.v[metric.c])||a.name.localeCompare(b.name));
+  }
   // Exposed for the independent arithmetic checks; no raw data mutation.
-  const core={METRICS,DISPARITY,ORDER,ADDITIVE,valid,ratio,meet,consolidate,disparities,INCREMENT_COLUMNS,itemBasis,potential,rankStores,tkmEffect};
+  const core={METRICS,DISPARITY,ORDER,ADDITIVE,valid,ratio,meet,consolidate,disparities,INCREMENT_COLUMNS,itemBasis,potential,rankStores,tkmEffect,outsideGoal};
   if(typeof module!=='undefined'&&module.exports)module.exports=core;
   if(typeof document==='undefined'||typeof COMMERCIAL_DATA==='undefined')return;
   if(!document.getElementById('actionSidebar')||document.getElementById('view-commercial'))return;
@@ -2860,7 +2871,7 @@ const COMMERCIAL_DATA={"schema":1,"snapshots":[{"date":"2026-12-03","file":"Buss
       <div class="cm-table-tools"><label>Visão da tabela<select id="cmColumns" aria-label="Visão da tabela comercial"><option value="result">Venda e PEF</option><option value="goals">Execução das metas</option><option value="mix">Mix, serviços e experiência</option><option value="all">Todos os indicadores</option></select></label><label>Buscar loja<input id="cmSearch" type="search" placeholder="Nome ou PDV" aria-label="Buscar loja comercial"></label><span id="cmTableCount"></span></div>
       <div class="cm-table-scroll cm-wide"><table id="cmStoreTable"><thead id="cmStoreHead"></thead><tbody id="cmStoreBody"></tbody></table></div>
     </section>
-    <section class="cm-panel"><div class="cm-section-heading"><div><p class="cm-eyebrow">Consistência da rede</p><h3>Mapa de metas por loja</h3><p>Verde = atingiu; vermelho = fora da meta; cinza = não informado. NPS sem respostas permanece em branco.</p></div></div><div class="cm-table-scroll"><table id="cmHeatTable"><thead id="cmHeatHead"></thead><tbody id="cmHeatBody"></tbody></table></div></section>
+    <section class="cm-panel"><div class="cm-section-heading"><div><p class="cm-eyebrow">Consistência da rede</p><h3>Mapa de metas por loja</h3><p>Escolha a supervisora e o indicador para ver somente as lojas fora da meta, começando pela maior necessidade de melhoria.</p></div></div><div class="cm-table-tools"><label>Supervisora do mapa<select id="cmHeatSupervisor" aria-label="Supervisora do mapa"></select></label><label>Indicador do mapa<select id="cmHeatMetric" aria-label="Indicador do mapa"></select></label></div><p id="cmHeatSummary" class="cm-heat-summary" role="status" aria-live="polite"></p><div class="cm-table-scroll"><table id="cmHeatTable"><thead id="cmHeatHead"></thead><tbody id="cmHeatBody"></tbody></table></div><p class="cm-heat-note">Os filtros de período e lojas no início da análise também se aplicam. Lojas na meta ou sem informação não entram nesta lista. Boleto 1 está fora da meta quando é igual ou superior a 30%.</p></section>
     <details class="cm-method"><summary>Fontes, metas e critérios de cálculo</summary><div id="cmMethod"></div></details>
     <p id="cmExportStatus" role="status" aria-live="polite"></p>`;
   main.insertBefore(view,main.querySelector('footer'));
@@ -2870,6 +2881,7 @@ const COMMERCIAL_DATA={"schema":1,"snapshots":[{"date":"2026-12-03","file":"Buss
   const references=data.snapshots.map(s=>s.date).sort();
   let reference=references.at(-1),periodName='month',supervisor='',storeSelection=null,search='',columns='result',sortColumn=4,descending=true;
   let gapMetric=METRICS[0],threshold=gapMetric.gap,latestRows=[],latestGaps=[],active=false,gapSupervisor='';
+  let heatSupervisor='',heatMetric=METRICS[0];
   const snapshot=()=>data.snapshots.find(s=>s.date===reference);
   const period=()=>snapshot().periods[periodName];
   const available=()=>period().rows.filter(r=>!supervisor||r.sup===supervisor);
@@ -2896,8 +2908,17 @@ const COMMERCIAL_DATA={"schema":1,"snapshots":[{"date":"2026-12-03","file":"Buss
     q('cmTableCount').textContent=rows.length+' lojas · arraste a tabela para os lados';
   }
   function renderHeat(rows){
-    q('cmHeatHead').innerHTML=headers(METRICS.map(m=>m.c),'Supervisora / loja');
-    q('cmHeatBody').innerHTML=[...rows].sort((a,b)=>a.sup.localeCompare(b.sup)||a.name.localeCompare(b.name)).map(r=>'<tr><th scope="row"><small>'+esc(r.sup)+'</small>'+esc(r.name)+'</th>'+METRICS.map(m=>valueCell(r.v[m.c],m.c)).join('')+'</tr>').join('');
+    const sups=[...new Set(rows.map(r=>r.sup))].sort();
+    if(heatSupervisor&&!sups.includes(heatSupervisor))heatSupervisor='';
+    q('cmHeatSupervisor').innerHTML='<option value="">Todas as supervisoras do recorte</option>'+sups.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');q('cmHeatSupervisor').value=heatSupervisor;
+    const scope=rows.filter(r=>!heatSupervisor||r.sup===heatSupervisor),filtered=outsideGoal(rows,heatMetric,heatSupervisor);
+    const missing=scope.filter(r=>!valid(r.v[heatMetric.c])).length,good=scope.length-filtered.length-missing;
+    q('cmHeatSummary').textContent=heatMetric.n+' · meta '+goal(heatMetric)+' · '+filtered.length+' lojas fora da meta · '+good+' na meta · '+missing+' sem informação no recorte.';
+    q('cmHeatHead').innerHTML='<tr><th>Supervisora / loja</th><th>'+esc(heatMetric.n)+'<small>Coluna '+letter(heatMetric.c)+'</small></th><th>Meta</th><th>Distância até o patamar da meta'+(heatMetric.f==='pct'?' (p.p.)':'')+'</th></tr>';
+    q('cmHeatBody').innerHTML=filtered.length?filtered.map(r=>{
+      const distance=Math.abs(r.v[heatMetric.c]-heatMetric.t),gap=heatMetric.f==='pct'?nf.format(distance*100)+' p.p.':fmt(distance,heatMetric.c);
+      return '<tr><th scope="row"><small>'+esc(r.sup)+' · PDV '+r.v[2]+'</small>'+esc(r.name)+'</th>'+valueCell(r.v[heatMetric.c],heatMetric.c)+'<td>'+goal(heatMetric)+'</td><td>'+gap+(distance===0?' · igualdade não atinge a meta':'')+'</td></tr>';
+    }).join(''):'<tr><td colspan="4">'+(!scope.length?'Nenhuma loja no recorte selecionado.':missing===scope.length?'Sem informação para este indicador nas lojas selecionadas.':'Nenhuma loja fora da meta neste recorte.')+'</td></tr>';
   }
   function renderSupervisors(rows){
     const cols=[3,4,5,15,16,17,11,13,14,33,34,35];
@@ -2979,6 +3000,9 @@ const COMMERCIAL_DATA={"schema":1,"snapshots":[{"date":"2026-12-03","file":"Buss
   q('cmReference').innerHTML=references.slice().reverse().map(d=>'<option value="'+d+'">'+date(d)+'</option>').join('');q('cmReference').value=reference;
   q('cmSupervisor').innerHTML+=[...new Set(period().rows.map(r=>r.sup))].sort().map(s=>'<option>'+esc(s)+'</option>').join('');
   q('cmGapMetric').innerHTML=DISPARITY.map(m=>'<option value="'+m.c+'">'+m.n+'</option>').join('');
+  q('cmHeatMetric').innerHTML=METRICS.map(m=>'<option value="'+m.c+'">'+m.n+'</option>').join('');
+  q('cmHeatMetric').addEventListener('change',e=>{heatMetric=METRICS.find(m=>m.c===+e.target.value);renderHeat(shown());});
+  q('cmHeatSupervisor').addEventListener('change',e=>{heatSupervisor=e.target.value;renderHeat(shown());});
   const thresholdInput=()=>{q('cmThreshold').value=+(threshold*(gapMetric.f==='pct'?100:1)).toFixed(3);};thresholdInput();
   q('cmReference').addEventListener('change',e=>{reference=e.target.value;storeSelection=null;storeOptions();if(active)q('actionUpdated').textContent=date(reference);render();});
   view.querySelector('.cm-period').addEventListener('click',e=>{if(!e.target.dataset.period)return;periodName=e.target.dataset.period;view.querySelectorAll('[data-period]').forEach(b=>b.classList.toggle('selected',b.dataset.period===periodName));storeOptions();render();});
