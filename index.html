@@ -451,6 +451,16 @@ html.dl-ok .xbtn{display:inline-flex}
 
 
 
+
+
+
+
+
+
+
+
+
+
 /* ACTION_LAYOUT_START */
 /* Controle de ações — navegação e calendário, sem alterar os dados. */
 body{margin:0;--nav-width:248px}
@@ -588,6 +598,7 @@ main.wrap{padding-top:24px}
 .nx button.nx-help{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex-shrink:0;width:21px;height:21px;min-width:21px;margin:0 0 0 7px;padding:0;border:1px solid #79acc9;border-radius:50%;background:#edf7fe;color:#006a9d;font:700 12px Figtree,sans-serif;text-transform:none;letter-spacing:0;line-height:1;cursor:help}.nx button.nx-help:hover,.nx button.nx-help[aria-expanded="true"]{background:#007ab5;color:#fff;border-color:#007ab5}.nx button.nx-help:focus-visible{outline:3px solid #e4ad3f;outline-offset:3px}.nx th>.nx-help{margin-top:5px}.nx .nx-help-bubble{position:fixed;z-index:10000;box-sizing:border-box;width:min(350px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:17px 19px;border:1px solid #8fc2de;border-radius:12px;background:var(--card,#fff);color:var(--ink,#192b36);box-shadow:0 8px 30px #123c6140;font:400 15px/1.55 Figtree,sans-serif;text-transform:none;letter-spacing:0;text-align:left;white-space:normal}.nx .nx-help-bubble[hidden]{display:none!important}@media print{.nx .nx-help,.nx .nx-help-bubble{display:none!important}}
 @media(max-width:1100px){.nx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-alerts,.nx-calendar{grid-template-columns:1fr}.nx-section-title{flex-wrap:wrap}.nx-panel{padding:18px}.nx-card strong{font-size:26px}}@media(max-width:520px){.nx-kpis{grid-template-columns:1fr}.nx-fields label{min-width:100%;width:100%}.nx-panel{padding:14px}.nx-card{padding:18px}}
 .nx .nx-day-share{display:block;font:600 13px Figtree,sans-serif;color:#0077b5;white-space:nowrap}.nx-trend>div{min-width:155px}
+.nx .nx-network-share{display:block;color:#0078ac;font:600 15px/1.45 Figtree,sans-serif;margin:0 0 10px}.nx-compare-bars{display:grid;gap:12px;margin:20px 0}.nx-compare-row{display:grid;grid-template-columns:155px minmax(60px,1fr) 180px;gap:16px;align-items:center;padding:13px 16px;background:var(--soft,#edf4fa);border:1px solid transparent;border-radius:12px}.nx-compare-row.selected{border-color:#0c9fe6;background:#e6f5ff}.nx .nx-compare-row>button{background:transparent;border:0;text-align:left;padding:4px;color:var(--ink,#192b36)}.nx-compare-track{height:14px;background:#d7e7f1;border-radius:10px;overflow:hidden}.nx-compare-track i{display:block;height:100%;background:#0c9fe6;border-radius:10px}.nx-compare-row>div:last-child{text-align:right}.nx-compare-row strong{font:600 19px Outfit,sans-serif}.nx-compare-row small{display:block;font-size:13px;color:var(--muted,#617483);margin-top:4px}@media(max-width:650px){.nx-compare-row{grid-template-columns:1fr 1fr;gap:10px}.nx-compare-track{grid-row:2;grid-column:1 / -1}.nx-compare-row>div:last-child{grid-column:2;grid-row:1}.nx-compare-row strong{font-size:17px}}
 
 /* NATAL_CSS_END */
 
@@ -2709,6 +2720,16 @@ renderOUI(); renderRouge();
 
 
 
+
+
+
+
+
+
+
+
+
+
 /* ACTION_UI_START */
 /* Progressive enhancement: keeps existing calculations and export handlers. */
 (function refineActionDashboard(){
@@ -3219,18 +3240,34 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
    }
    return out;
  }
- const core={summarize,qualifyCoupon,stockRisk,stockSum,bundleRows,transferRows,valid,ratio,eligible};
+ function indicatorTotals(r){
+   const stocked=r.products.filter(p=>p.knownStock>0),zero=stocked.filter(p=>p.q===0&&p.active);
+   return {sales:r.value,coupons:r.count,pieces:r.quantity,combos:sum([...r.comboSales.values()].map(b=>b.units)),stock:sum(r.products.map(p=>p.knownStock)),transit:sum(r.products.map(p=>p.knownTransit)),zero:zero.length,stocked:stocked.length,zeroRate:ratio(zero.length,stocked.length),saleRate:ratio(r.value,r.baseV),attendanceRate:ratio(r.count,r.baseA)};
+ }
+ function networkComparison(data,filters={}){
+   const f={...filters,sup:'',store:''},network=summarize(data,f),totals=indicatorTotals(network);
+   const rows=[...new Set(data.stores.map(s=>s.sup))].map(sup=>{
+     const r=summarize(data,{...f,sup}),t=indicatorTotals(r),shares={};
+     for(const k of ['sales','coupons','pieces','combos','stock','transit'])shares[k+'Share']=ratio(t[k],totals[k]);
+     return {name:sup,...t,...shares,stores:r.stores.length,baseA:r.baseA,baseV:r.baseV,saleGap:valid(t.saleRate)&&valid(totals.saleRate)?t.saleRate-totals.saleRate:null};
+   });
+   return {network,totals,rows};
+ }
+ const core={summarize,qualifyCoupon,stockRisk,stockSum,bundleRows,transferRows,valid,ratio,eligible,indicatorTotals,networkComparison};
  if(typeof module!=='undefined'&&module.exports)module.exports=core;
  if(typeof document==='undefined'||typeof NATAL_DATA==='undefined'||!document.body?.prepend||!document.getElementById('actionSidebar'))return;
  const D=NATAL_DATA,q=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const money=n=>valid(n)?n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—',integer=n=>valid(n)?n.toLocaleString('pt-BR',{maximumFractionDigits:0}):'—',pct=n=>valid(n)?(100*n).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—',date=d=>d.split('-').reverse().join('/');
- const filters={from:D.start,to:D.through,group:'all',sup:'',store:'',channel:''};let active=false,last,productMode='',search='',limit=100,sorts={},drill='';const exports=new Map();
+ const filters={from:D.start,to:D.through,group:'all',sup:'',store:'',channel:''};let active=false,last,productMode='',search='',limit=100,sorts={},drill='',compareMetric='sales';const exports=new Map();
  const view=document.createElement('section');view.id='view-natal';view.hidden=true;view.className='nx';
  const nav=document.createElement('button');nav.type='button';nav.id='natalNav';nav.className='nx-nav';nav.textContent='Natal 2026';
  q('tabs').parentElement.appendChild(nav);
  const footer=document.querySelector('main.wrap > footer');if(footer)footer.before(view);else document.querySelector('main.wrap').appendChild(view);
  const block=(id,title,note,extra='')=>'<section class="nx-panel"><div class="nx-section-title"><div><h3>'+title+'</h3><p>'+note+'</p></div><button type="button" data-nx-export="'+id+'">Exportar Excel</button></div>'+extra+'<div class="nx-table-wrap"><table id="'+id+'"><thead></thead><tbody></tbody></table></div></section>';
  view.innerHTML='<section class="nx-panel nx-filter"><div class="nx-fields"><label>De<input id="nxFrom" type="date" aria-label="Data inicial Natal"></label><label>Até<input id="nxTo" type="date" aria-label="Data final Natal"></label><label>Recorte<select id="nxGroup" aria-label="Recorte Natal"></select></label><label>Supervisora<select id="nxSup" aria-label="Supervisora Natal"><option value="">Todas</option></select></label><label>Loja<select id="nxStore" aria-label="Loja Natal"></select></label><label>Canal<select id="nxChannel" aria-label="Canal Natal"><option value="">Todos</option><option value="s">Salão</option><option value="o">Omni</option><option value="i">iFood</option></select></label></div><p id="nxSource" role="status"></p><p id="nxError" role="alert" hidden></p></section><div id="nxKpis" class="nx-kpis"></div><section class="nx-panel"><div class="nx-section-title"><div><p class="eyebrow">Onde atuar agora</p><h3>Prioridades do Natal</h3></div></div><div id="nxAlerts" class="nx-alerts"></div></section>'+block('nxSupTable','Desempenho por supervisora','Participação em venda e atendimento para comparar operações de tamanhos diferentes.')+block('nxStoresTable','Lojas da supervisão','Clique em uma supervisora acima para detalhar. Os números seguem o recorte selecionado.','<button id="nxAllStores" type="button">Ver todas as lojas do recorte</button>')+block('nxDaysTable','Ritmo diário','Venda de kits e combos completos e participação no faturamento total de cada dia.','<div id="nxTrend" class="nx-trend" aria-label="Venda diária Natal"></div>')+block('nxSkuTable','Produtos · venda, desconto e estoque','Somente kits prontos e componentes de combos completos; unidades avulsas e excedentes não entram na venda medida.','<div class="nx-fields nx-product-tools"><label>Buscar SKU ou descrição<input id="nxSearch" type="search" aria-label="Buscar produto Natal"></label><label>Prioridade<select id="nxMode" aria-label="Prioridade de estoque Natal"><option value="">Todos os produtos</option><option value="zero">Com saldo e sem venda</option><option value="risk">Cobertura insuficiente</option><option value="missing">Saldo não informado</option><option value="sold">Somente vendidos</option></select></label><span id="nxProductCount"></span></div><button id="nxMore" type="button" hidden>Mostrar mais 100 produtos</button>')+block('nxChannelTable','Saída do SKU por canal','Saída total e participação de Salão, Omni e iFood. As três participações somam 100% quando há saída.')+block('nxCombosTable','Combos completos e capacidade de montagem','Cada combo exige todos os componentes no mesmo cupom; mede apenas as quantidades que formam conjuntos completos. A composição não comprova o preço promocional aplicado. Cada combinação pode compartilhar itens: não some as capacidades entre combos.')+block('nxTransferTable','Oportunidades de remanejamento','Sugestões por ritmo observado até 24/12, priorizando a mesma supervisora. Trânsito já reduz a necessidade; saldo ausente não gera sugestão. Avaliar logística antes de transferir.')+block('nxConsultTable','Consultoras · venda e participação','Consultoras, gerentes e supervisoras permanecem vinculadas à loja. Não há meta de desempenho inventada para este relatório.')+'<section class="nx-panel"><p class="eyebrow">Calendário comercial</p><h3>Janelas promocionais do ciclo</h3><div id="nxCalendar" class="nx-calendar"></div></section><details class="nx-panel"><summary>Fontes e critérios da análise</summary><div id="nxMethod"></div></details><p id="nxExportStatus" role="status"></p>';
+ const comparePanel=document.createElement('div');comparePanel.innerHTML=block('nxCompareTable','Comparativo entre supervisoras','Rede inteira nas mesmas datas, recorte e canal selecionados. O filtro de supervisora/loja destaca a supervisão escolhida; a comparação mantém as cinco supervisoras.','<div class="nx-fields"><label>Indicador para comparar<select id="nxCompareMetric" aria-label="Indicador do comparativo de supervisoras"></select></label></div><p id="nxCompareBase"></p><div id="nxCompareBars" class="nx-compare-bars"></div>');q('nxKpis').after(comparePanel.firstElementChild);
+ const compareMetrics={sales:['Venda de kits/combos','money','salesShare'],coupons:['Cupons com item','int','couponsShare'],pieces:['Peças em kits/combos','int','piecesShare'],combos:['Combos completos','int','combosShare'],stock:['Saldo informado','int','stockShare'],transit:['Em trânsito informado','int','transitShare'],saleRate:['Participação no faturamento','pct',null],attendanceRate:['Participação nos atendimentos','pct',null],zeroRate:['SKUs com saldo sem venda (%)','pct',null]};
+ q('nxCompareMetric').innerHTML=Object.entries(compareMetrics).map(([k,m])=>'<option value="'+k+'">'+m[0]+'</option>').join('');q('nxCompareMetric').addEventListener('change',e=>{compareMetric=e.target.value;render();});
  const pairPanel=document.createElement('div');pairPanel.innerHTML=block('nxStockStoresTable','Alertas de estoque por loja','SKU e loja lado a lado: saldo parado, falta de cobertura ou chegada em trânsito. O filtro de prioridade acima também se aplica.','<p id="nxPairCount"></p><button id="nxPairMore" type="button" hidden>Mostrar mais 100 combinações</button>');q('nxSkuTable').closest('section').after(pairPanel.firstElementChild);
  q('nxGroup').innerHTML=Object.entries(D.groups).map(([v,n])=>'<option value="'+v+'">'+esc(n)+'</option>').join('');q('nxGroup').value=filters.group;
  q('nxSup').innerHTML+=[...new Set(D.stores.map(s=>s.sup))].sort().map(s=>'<option>'+esc(s)+'</option>').join('');
@@ -3241,8 +3278,8 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
    let ordered=rows.slice().sort((a,b)=>{const x=a[state.key],y=b[state.key];if(x===null||x===undefined)return y==null?0:1;if(y===null||y===undefined)return-1;return (typeof x==='number'?x-y:String(x).localeCompare(String(y),'pt-BR'))*(state.desc?-1:1);});
    q(id).querySelector('thead').innerHTML='<tr>'+columns.map(c=>'<th scope="col"><button type="button" data-nx-table="'+id+'" data-nx-sort="'+c.k+'">'+esc(c.n)+(state.key===c.k?(state.desc?' ▾':' ▴'):'')+'</button></th>').join('')+'</tr>';
    const visible=['nxSkuTable','nxStockStoresTable'].includes(id)?ordered.slice(0,limit):ordered;
-   q(id).querySelector('tbody').innerHTML=visible.length?visible.map(r=>'<tr>'+columns.map(c=>'<td class="'+(c.f==='money'||c.f==='pct'||c.f==='int'?'nx-num ':'')+(c.k==='state'?'nx-status':'')+'">'+(c.html?c.html(r):c.f==='money'?money(r[c.k]):c.f==='pct'?pct(r[c.k]):c.f==='int'?integer(r[c.k]):esc(r[c.k]??'—'))+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+columns.length+'">Nenhum resultado neste recorte.</td></tr>';
-   exports.set(id,{name:id.replace('nx','').slice(0,31),head:columns.map(c=>c.n),rows:ordered.map(r=>columns.map(c=>r[c.k]??null)),money:columns.flatMap((c,i)=>c.f==='money'?[i]:[]),pct:columns.flatMap((c,i)=>c.f==='pct'?[i]:[]),widths:columns.map(c=>c.k==='desc'?48:Math.max(12,c.n.length+1))});
+   q(id).querySelector('tbody').innerHTML=visible.length?visible.map(r=>'<tr>'+columns.map(c=>'<td class="'+(c.f==='money'||c.f==='pct'||c.f==='int'||c.f==='pp'?'nx-num ':'')+(c.k==='state'?'nx-status':'')+'">'+(c.html?c.html(r):c.f==='money'?money(r[c.k]):c.f==='pct'?pct(r[c.k]):c.f==='int'?integer(r[c.k]):c.f==='pp'?(valid(r[c.k])?(100*r[c.k]).toLocaleString('pt-BR',{maximumFractionDigits:1})+' p.p.':'—'):esc(r[c.k]??'—'))+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+columns.length+'">Nenhum resultado neste recorte.</td></tr>';
+   exports.set(id,{name:id.replace('nx','').slice(0,31),head:columns.map(c=>c.n),rows:ordered.map(r=>columns.map(c=>c.f==='pp'&&valid(r[c.k])?100*r[c.k]:r[c.k]??null)),money:columns.flatMap((c,i)=>c.f==='money'?[i]:[]),pct:columns.flatMap((c,i)=>c.f==='pct'?[i]:[]),widths:columns.map(c=>c.k==='desc'?48:Math.max(12,c.n.length+1))});
    if(id==='nxSkuTable'){q('nxProductCount').textContent=visible.length+' de '+ordered.length+' SKUs · Excel exporta todos';q('nxMore').hidden=visible.length>=ordered.length;}
    if(id==='nxStockStoresTable'){q('nxPairCount').textContent=visible.length+' de '+ordered.length+' combinações SKU/loja · Excel exporta todas.';q('nxPairMore').hidden=visible.length>=ordered.length;}
  }
@@ -3255,8 +3292,17 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
    const stocked=R.products.filter(p=>p.knownStock>0),zero=stocked.filter(p=>p.q===0&&p.active),risks=R.products.filter(p=>p.risk.gap>0),unitsStock=sum(R.products.map(p=>p.knownStock)),unitsTransit=sum(R.products.map(p=>p.knownTransit));
    const pairs=R.products.flatMap(p=>R.stores.map(s=>{const d=p.positionDetails[s.code]||{q:0,n:0,v:0,full:0},st=D.stock[p.sku]?.[s.code],r=stockRisk(d.q,R.ds.length,st?.[0],st?.[1],R.remaining),store=R.byStore.find(l=>l.code===s.code);return {sku:p.sku,desc:p.desc,sup:s.sup,store:s.name,active:p.active,...d,discount:d.full>0&&d.v<d.full-.005?1-d.v/d.full:null,stock:st?.[0]??null,transit:st?.[1]??null,cover:r.cover,gap:r.gap,state:p.active?r.state:'Oferta fora da janela',part:ratio(d.n,store.a)};}));
    const pairZero=pairs.filter(p=>p.active&&p.q===0&&p.stock>0),pairRisk=pairs.filter(p=>p.active&&p.gap>0);
-   const cards=[['Venda dos SKUs',money(R.value),D.groups[filters.group]||'União do portfólio'],['Participação na venda',pct(ratio(R.value,R.baseV)),'Base: '+money(R.baseV)],['Cupons com item',integer(R.count),pct(ratio(R.count,R.baseA))+' dos '+integer(R.baseA)+' atendimentos'],['Peças em kits/combos',integer(R.quantity),'Kits prontos e componentes alocados aos combos completos'],['Combos completos',integer(sum([...R.comboSales.values()].map(b=>b.units))),'Conjuntos completos no mesmo cupom; peças extras excluídas'],['Saldo informado',integer(unitsStock),'Soma dos saldos conhecidos; ausentes não viram zero'],['Em trânsito informado',integer(unitsTransit),'Pedido pendente permanece separado'],['SKUs com saldo sem venda',integer(zero.length),'No recorte e nos saldos informados']];
-   q('nxKpis').innerHTML=cards.map(([label,v,note])=>'<div class="nx-card"><span>'+label+'</span><strong>'+v+'</strong><small>'+note+'</small></div>').join('');
+   const comparison=networkComparison(D,filters),N=comparison.totals,T=indicatorTotals(R);
+   const share=(key,label)=>pct(ratio(T[key],N[key]))+' '+label;
+   const saleGap=valid(T.saleRate)&&valid(N.saleRate)?(T.saleRate-N.saleRate)*100:null;
+   const cards=[['Venda dos SKUs',money(R.value),D.groups[filters.group],share('sales','da venda de kits/combos da rede')],['Participação na venda',pct(T.saleRate),'Base da seleção: '+money(R.baseV),'Rede: '+pct(N.saleRate)+(valid(saleGap)?' · '+(saleGap>0?'+':'')+saleGap.toLocaleString('pt-BR',{maximumFractionDigits:1})+' p.p. vs. rede':'')],['Cupons com item',integer(R.count),pct(T.attendanceRate)+' dos '+integer(R.baseA)+' atendimentos',share('coupons','dos cupons com item da rede')],['Peças em kits/combos',integer(R.quantity),'Kits e componentes alocados aos combos completos',share('pieces','das peças medidas na rede')],['Combos completos',integer(T.combos),'Conjuntos completos no mesmo cupom',share('combos','dos combos completos da rede')],['Saldo informado',integer(T.stock),'Soma dos saldos conhecidos; ausentes não viram zero',share('stock','do saldo informado da rede')],['Em trânsito informado',integer(T.transit),'Pedido pendente permanece separado',share('transit','do trânsito informado da rede')],['SKUs com saldo sem venda',integer(T.zero),'Sem saída medida em kits/combos nesta seleção',pct(T.zeroRate)+' dos '+integer(T.stocked)+' SKUs com saldo na seleção']];
+   q('nxKpis').innerHTML=cards.map(([label,v,note,share])=>'<div class="nx-card"><span>'+label+'</span><strong>'+v+'</strong><b class="nx-network-share">'+share+'</b><small>'+note+'</small></div>').join('');
+   const chosenSup=filters.sup||D.stores.find(s=>s.code===filters.store)?.sup||'',metric=compareMetrics[compareMetric],ranked=comparison.rows.slice().sort((a,b)=>compareMetric==='zeroRate'?(a[compareMetric]??2)-(b[compareMetric]??2):(b[compareMetric]??-1)-(a[compareMetric]??-1)),maxCompare=Math.max(.000001,...ranked.map(r=>r[compareMetric]||0));
+   q('nxCompareBase').textContent='Base da rede: '+D.groups[filters.group]+' · '+date(filters.from)+' a '+date(filters.to)+' · '+(filters.channel?({s:'Salão',o:'Omni',i:'iFood'})[filters.channel]:'todos os canais')+'. '+(metric[2]?'Percentuais mostram o peso de cada supervisora no total informado da rede.':'Taxas usam a base de cada supervisão; não devem ser somadas.'+(compareMetric==='zeroRate'?' Menor percentual de SKUs com saldo sem venda é melhor.':''));
+   const fmt=(v,f)=>f==='money'?money(v):f==='pct'?pct(v):integer(v);
+   q('nxCompareBars').innerHTML=ranked.map(r=>'<article class="nx-compare-row'+(r.name===chosenSup?' selected':'')+'"><button type="button" data-nx-compare-sup="'+esc(r.name)+'" aria-label="Filtrar supervisora '+esc(r.name)+'">'+esc(r.name)+(r.name===chosenSup?' · selecionada':'')+'</button><div class="nx-compare-track"><i style="width:'+Math.max(0,100*(r[compareMetric]||0)/maxCompare)+'%"></i></div><div><strong>'+fmt(r[compareMetric],metric[1])+'</strong><small>'+(metric[2]?pct(r[metric[2]])+' do total da rede':'Rede: '+pct(N[compareMetric]))+'</small></div></article>').join('');
+   table('nxCompareTable',[c('name','Supervisora'),c('stores','Lojas','int'),c('sales','Venda kits/combos','money'),c('salesShare','% da venda da rede','pct'),c('saleRate','Part. faturamento da supervisão','pct'),c('saleGap','Diferença vs. rede (p.p.)','pp'),c('coupons','Cupons com item','int'),c('couponsShare','% dos cupons da rede','pct'),c('attendanceRate','Part. atend. da supervisão','pct'),c('pieces','Peças medidas','int'),c('piecesShare','% das peças da rede','pct'),c('combos','Combos completos','int'),c('combosShare','% dos combos da rede','pct'),c('stock','Saldo informado','int'),c('stockShare','% do saldo da rede','pct'),c('transit','Trânsito informado','int'),c('transitShare','% do trânsito da rede','pct'),c('zero','SKUs com saldo sem venda','int'),c('stocked','SKUs com saldo','int'),c('zeroRate','% dos SKUs com saldo sem venda','pct')],comparison.rows,'sales');
+
    const worst=R.byStore.filter(s=>s.a>0).map(perf).sort((a,b)=>(a.partA||0)-(b.partA||0))[0];
    q('nxAlerts').innerHTML=[['Priorizar estoque parado',integer(pairZero.length)+' combinações SKU/loja têm saldo informado e nenhuma venda no recorte.','zero'],['Proteger os próximos dias',integer(pairRisk.length)+' combinações SKU/loja com cobertura insuficiente até 24/12.','risk'],['Desenvolver participação',worst?worst.name+' tem '+pct(worst.partA)+' dos atendimentos com item do recorte. Compare com lojas da mesma supervisão.':'Sem atendimentos no recorte.','']].map(([t,b,m])=>'<article><strong>'+t+'</strong><p>'+esc(b)+'</p>'+(m?'<button type="button" data-nx-mode="'+m+'">Ver produtos por loja</button>':'')+'</article>').join('');
    const sups=[...new Set(R.byStore.map(s=>s.sup))].map(s=>{const a=R.byStore.filter(r=>r.sup===s);return perf({name:s,code:s,a:sum(a.map(r=>r.a)),v:sum(a.map(r=>r.v)),n:sum(a.map(r=>r.n)),q:sum(a.map(r=>r.q)),pv:sum(a.map(r=>r.pv)),cupV:sum(a.map(r=>r.cupV))});});
@@ -3291,11 +3337,12 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
  q('nxSearch').addEventListener('input',e=>{search=e.target.value;limit=100;render();});q('nxMode').addEventListener('change',e=>{productMode=e.target.value;limit=100;render();});q('nxMore').addEventListener('click',()=>{limit+=100;render();});q('nxPairMore').addEventListener('click',()=>{limit+=100;render();});q('nxAllStores').addEventListener('click',()=>{drill='';render();});
  view.addEventListener('click',async e=>{
    const sorter=e.target.closest('[data-nx-sort]');if(sorter){e.stopPropagation();const id=sorter.dataset.nxTable,key=sorter.dataset.nxSort,prev=sorts[id];sorts[id]={key,desc:prev?.key===key?!prev.desc:true};render();return;}
+   const compareSup=e.target.closest('[data-nx-compare-sup]');if(compareSup){filters.sup=compareSup.dataset.nxCompareSup;filters.store='';q('nxSup').value=filters.sup;storesOptions();drill='';render();return;}
    const sup=e.target.closest('[data-nx-sup]');if(sup){drill=sup.dataset.nxSup;render();q('nxStoresTable').scrollIntoView({behavior:'smooth',block:'start'});return;}
    const mode=e.target.closest('[data-nx-mode]');if(mode){productMode=mode.dataset.nxMode;q('nxMode').value=productMode;render();q('nxStockStoresTable').scrollIntoView({behavior:'smooth',block:'start'});return;}
    const button=e.target.closest('[data-nx-export]');if(!button)return;
    const spec=exports.get(button.dataset.nxExport);if(!spec)return;
-   try{const base='Natal2026_'+button.dataset.nxExport+'_'+filters.from+'_'+filters.to;const file=sheetFile({base,periodo:date(filters.from)+' a '+date(filters.to),sheets:[spec,{name:'Fontes e premissas',head:['Campo','Informação'],rows:[['Recorte',D.groups[filters.group]||filters.group],['Estoque',D.stockReference+'; exportado '+D.stockExport],['Venda','Somente kits e combos completos; avulsos e excedentes excluídos; EFETIVADO'],['Desconto aplicado','1 - receita / preço cheio; demais ofertas condicionais da tabela'],['Estoque ausente','Em branco; nunca convertido em zero'],['Combos','Conjuntos completos no cupom; receita proporcional às peças alocadas; composição não comprova preço promocional'],['Remanejamento','Cenário linear até 24/12; verificar logística'],...Object.entries(D.sourceFiles)]}]});await(await claude.use('downloads')).save(file);q('nxExportStatus').textContent='Arquivo exportado com todos os resultados do recorte.';}catch(error){q('nxExportStatus').textContent='Não foi possível exportar: '+error.message;}
+   try{const base='Natal2026_'+button.dataset.nxExport+'_'+filters.from+'_'+filters.to;const file=sheetFile({base,periodo:date(filters.from)+' a '+date(filters.to),sheets:[spec,{name:'Fontes e premissas',head:['Campo','Informação'],rows:[['Recorte',D.groups[filters.group]||filters.group],['Base do comparativo','Rede inteira; mesmas datas, recorte e canal; supervisora e loja são destaque e não limitam o comparativo'],['Estoque',D.stockReference+'; exportado '+D.stockExport],['Venda','Somente kits e combos completos; avulsos e excedentes excluídos; EFETIVADO'],['Desconto aplicado','1 - receita / preço cheio; demais ofertas condicionais da tabela'],['Estoque ausente','Em branco; nunca convertido em zero'],['Combos','Conjuntos completos no cupom; receita proporcional às peças alocadas; composição não comprova preço promocional'],['Remanejamento','Cenário linear até 24/12; verificar logística'],...Object.entries(D.sourceFiles)]}]});await(await claude.use('downloads')).save(file);q('nxExportStatus').textContent='Arquivo exportado com todos os resultados do recorte.';}catch(error){q('nxExportStatus').textContent='Não foi possível exportar: '+error.message;}
  });
  storesOptions();if(location.hash==='#natal')activate();
 })();
@@ -3411,6 +3458,28 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
   'VENDA DOS SKUS':'Receita líquida de kits prontos e peças alocadas aos combos completos. Avulsos, excedentes e componentes sem receita não compõem este valor.',
   'SKUS COM SALDO SEM VENDA':'Referências com saldo conhecido sem saída medida em kits/combos completos. O SKU pode ter vendido avulso; avulsos estão fora do escopo.'
  });
+ sections['Comparativo entre supervisoras']='Compara as cinco supervisoras no mesmo período, grupo de kits/combos e canal. Escolha o indicador para mudar as barras. Volume ÷ total da rede mostra contribuição; participação no faturamento e no atendimento usa a base de cada supervisão. O filtro de supervisora/loja destaca a escolhida, mantendo todas para comparação. Clique no nome para filtrar o restante da aba.';
+ overrides.nxCompareTable={
+  sales:'Venda líquida dos kits e combos completos da supervisão. Avulsos e excedentes são excluídos.',
+  salesShare:'Venda de kits/combos da supervisora ÷ venda dos mesmos kits/combos em toda a rede × 100. É contribuição ao resultado da rede, diferente do peso no faturamento da própria supervisão.',
+  saleRate:'Venda de kits/combos da supervisora ÷ faturamento total da própria supervisão × 100. Ajuda a comparar operações de tamanhos diferentes.',
+  saleGap:'Participação no faturamento da supervisão menos a participação da rede, em pontos percentuais. Exemplo: 20% contra 18% da rede = +2 p.p.',
+  coupons:'Cupons da supervisora com pelo menos um kit ou combo completo. Cada cupom conta uma vez.',
+  couponsShare:'Cupons com kits/combos da supervisora ÷ cupons com kits/combos de toda a rede × 100.',
+  attendanceRate:'Cupons com kits/combos ÷ todos os atendimentos da própria supervisão × 100.',
+  piecesShare:'Peças medidas em kits/combos da supervisora ÷ peças medidas de toda a rede × 100.',
+  combosShare:'Combos completos da supervisora ÷ combos completos de toda a rede × 100.',
+  stock:'Soma dos saldos conhecidos de kits e componentes nas lojas da supervisora. É parcial se faltarem informações; não representa o estoque de todos os produtos da loja.',
+  stockShare:'Saldo conhecido da supervisora ÷ saldo conhecido de toda a rede para os mesmos SKUs × 100. Dados ausentes não são tratados como zero.',
+  transit:'Soma do trânsito conhecido dos SKUs do recorte nas lojas da supervisora, separado do saldo disponível.',
+  transitShare:'Trânsito conhecido da supervisora ÷ trânsito conhecido de toda a rede para os SKUs do recorte × 100.',
+  zero:'Referências com saldo positivo e sem saída medida em kits/combos nesta supervisão. Um mesmo SKU pode aparecer sem venda em várias supervisoras: não some esta contagem como se fossem SKUs distintos na rede.',
+  stocked:'Referências do recorte com algum saldo conhecido positivo nesta supervisão. É o denominador da taxa de SKUs com saldo sem venda.',
+  zeroRate:'SKUs com saldo e sem saída medida ÷ SKUs com saldo positivo nesta supervisão × 100. Menor é melhor. O produto pode ter vendido avulso fora deste escopo.'
+ };
+ for(const key of ['VENDA DOS SKUS','CUPONS COM ITEM','PEÇAS EM KITS/COMBOS','COMBOS COMPLETOS','SALDO INFORMADO','EM TRÂNSITO INFORMADO'])cards[key]=(cards[key]||'')+' O percentual destacado abaixo mostra o valor desta seleção dividido pelo total da rede, nas mesmas datas, recorte e canal. Supervisora e loja não limitam o denominador da rede.';
+ cards['PARTICIPAÇÃO NA VENDA']+=' A referência Rede usa a mesma taxa em todas as lojas; a diferença é em pontos percentuais, sem dividir um percentual pelo outro.';
+ cards['SKUS COM SALDO SEM VENDA']+=' O percentual usa os SKUs com saldo positivo na própria seleção, pois a mesma referência pode estar sem venda em uma supervisão e vender em outra.';
  const bubble=document.createElement('div');bubble.id='nxHelpBubble';bubble.className='nx-help-bubble';bubble.setAttribute('role','tooltip');bubble.hidden=true;view.appendChild(bubble);
  let owner=null,pinned=false;
  function close(){if(owner){owner.setAttribute('aria-expanded','false');owner.removeAttribute('aria-describedby');}owner=null;pinned=false;bubble.hidden=true;}
