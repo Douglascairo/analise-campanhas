@@ -501,6 +501,11 @@ html.dl-ok .xbtn{display:inline-flex}
 
 
 
+
+
+
+
+
 /* ACTION_LAYOUT_START */
 /* Controle de ações — navegação e calendário, sem alterar os dados. */
 body{margin:0;--nav-width:248px}
@@ -2813,6 +2818,11 @@ renderOUI(); renderRouge();
 
 
 
+
+
+
+
+
 /* ACTION_UI_START */
 /* Progressive enhancement: keeps existing calculations and export handlers. */
 (function refineActionDashboard(){
@@ -3764,7 +3774,6 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
  sections['Ranking de kits e combos · venda e disponibilidade']='Selecione supervisora, loja pertencente à supervisão e tipo. Ordenação inicial pelo faturamento, do maior ao menor, incluindo itens sem venda. Kit usa o saldo do SKU pronto. Combo usa o menor saldo relativo aos componentes em cada loja, somando capacidades locais. Não se transfere estoque entre lojas nesta conta. Saldo desconhecido fica em branco; a coluna conhecida mostra apenas a parcela informada. Saldo atual não é reduzido novamente pelas vendas históricas.';
  sections['Comparativo entre supervisoras']='Compara taxas calculadas no total próprio de cada supervisão. Faturamento: venda Natal ÷ faturamento total; atendimentos: cupons com Natal ÷ atendimentos; peças: peças Natal ÷ peças totais. Saldo e trânsito usam todos os produtos informados da supervisão. Não mede contribuição no total da rede. As barras são ordenadas pela taxa, não pelo tamanho da operação.';
  Object.assign(common,{part:'No ranking, venda do kit/combo na loja ou lojas selecionadas dividida pelo faturamento total de todas as lojas da supervisora, nas mesmas datas e canal. Sem supervisora selecionada, a base é a rede.',information:'Quantidade de lojas com todos os saldos necessários informados em relação às lojas selecionadas. Uma loja sem informação não é tratada como estoque zero.',stock:'Saldo atual do kit pronto ou capacidade de combos completos nas lojas selecionadas. Se faltar informação, a base completa fica em branco; consulte a parcela conhecida.',limiting:'Por loja, indica o componente limitante ou faltante. Não informado significa que não é possível determinar capacidade.',base:'Faturamento total da supervisão nas datas e canal selecionados; a escolha de uma loja restringe o numerador, mantendo a base da própria supervisora.'});
- for(const key of ['sales','coupons','pieces','combos','stock','transit','saleRate','attendanceRate','pieceRate','comboRate','stockRate','transitRate','zeroRate'])if(overrides.nxCompareTable)delete overrides.nxCompareTable[key];
  Object.assign(common,{supBaseV:'Faturamento total de todas as lojas da própria supervisora, nas mesmas datas e canal. O filtro de uma loja não reduz esta base.',supBaseA:'Atendimentos de todas as lojas da supervisora nas mesmas datas e canal.',supPartV:'Venda Natal desta loja ou consultora ÷ faturamento total da própria supervisão. Mede participação no total próprio, sem comparação de tamanho com a rede.',supPartA:'Cupons com Natal desta loja ou consultora ÷ atendimentos totais da própria supervisão.',supAttendance:'Cupons com este item ÷ atendimentos da supervisora; sem seleção geográfica, usa o total da seleção.'});
  for(const key of ['SALDO INFORMADO','EM TRÂNSITO INFORMADO'])cards[key]='Quantidade informada dos kits e componentes do recorte, com participação no total informado de todos os produtos da seleção. Saldo ausente não vira zero. Pedido pendente fica separado.';
  cards['PART. NO FATURAMENTO TOTAL']='Venda dos kits/combos ÷ faturamento total da seleção nas mesmas datas e canal. A visão inicial mantém o consolidado da rede; filtros geográficos usam a seleção.';
