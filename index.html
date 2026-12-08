@@ -461,6 +461,11 @@ html.dl-ok .xbtn{display:inline-flex}
 
 
 
+
+
+
+
+
 /* ACTION_LAYOUT_START */
 /* Controle de ações — navegação e calendário, sem alterar os dados. */
 body{margin:0;--nav-width:248px}
@@ -599,6 +604,7 @@ main.wrap{padding-top:24px}
 @media(max-width:1100px){.nx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-alerts,.nx-calendar{grid-template-columns:1fr}.nx-section-title{flex-wrap:wrap}.nx-panel{padding:18px}.nx-card strong{font-size:26px}}@media(max-width:520px){.nx-kpis{grid-template-columns:1fr}.nx-fields label{min-width:100%;width:100%}.nx-panel{padding:14px}.nx-card{padding:18px}}
 .nx .nx-day-share{display:block;font:600 13px Figtree,sans-serif;color:#0077b5;white-space:nowrap}.nx-trend>div{min-width:155px}
 .nx .nx-network-share{display:block;color:#0078ac;font:600 15px/1.45 Figtree,sans-serif;margin:0 0 10px}.nx-compare-bars{display:grid;gap:12px;margin:20px 0}.nx-compare-row{display:grid;grid-template-columns:155px minmax(60px,1fr) 180px;gap:16px;align-items:center;padding:13px 16px;background:var(--soft,#edf4fa);border:1px solid transparent;border-radius:12px}.nx-compare-row.selected{border-color:#0c9fe6;background:#e6f5ff}.nx .nx-compare-row>button{background:transparent;border:0;text-align:left;padding:4px;color:var(--ink,#192b36)}.nx-compare-track{height:14px;background:#d7e7f1;border-radius:10px;overflow:hidden}.nx-compare-track i{display:block;height:100%;background:#0c9fe6;border-radius:10px}.nx-compare-row>div:last-child{text-align:right}.nx-compare-row strong{font:600 19px Outfit,sans-serif}.nx-compare-row small{display:block;font-size:13px;color:var(--muted,#617483);margin-top:4px}@media(max-width:650px){.nx-compare-row{grid-template-columns:1fr 1fr;gap:10px}.nx-compare-track{grid-row:2;grid-column:1 / -1}.nx-compare-row>div:last-child{grid-column:2;grid-row:1}.nx-compare-row strong{font-size:17px}}
+@media(min-width:651px){.nx-compare-row{grid-template-columns:155px minmax(60px,1fr) 300px}}.nx-compare-row small b{font-weight:700;color:#0077b5}
 
 /* NATAL_CSS_END */
 
@@ -2730,6 +2736,11 @@ renderOUI(); renderRouge();
 
 
 
+
+
+
+
+
 /* ACTION_UI_START */
 /* Progressive enhancement: keeps existing calculations and export handlers. */
 (function refineActionDashboard(){
@@ -3173,13 +3184,14 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
    const componentIds=new Set(data.combos.flatMap(b=>b.items));
    const catalog=Object.values(data.catalog).filter(p=>group==='all'?p.groups.includes('kits')||componentIds.has(p.sku):group==='kits'?p.groups.includes('kits'):componentIds.has(p.sku));
    const ids=new Set(catalog.map(p=>p.sku)),items=new Map(catalog.map(p=>[p.sku,{...p,q:0,free:0,v:0,full:0,n:0,positions:{},positionDetails:{},ch:{s:[0,0,0],o:[0,0,0],i:[0,0,0]}}]));
-   let value=0,quantity=0,count=0,tagged=0;
+   let value=0,quantity=0,count=0,tagged=0,comboCoupons=0;
    const comboSales=new Map(data.combos.map(b=>[b.id,{n:0,units:0,value:0,q:0,tagged:0}]));
    const byStore=new Map(stores.map(s=>[s.code,{...s,a:0,v:0,n:0,q:0,pv:0,cupV:0,full:0}])),daily=new Map(ds.map(d=>[d,{d,a:0,v:0,n:0,q:0,pv:0}])),consult=new Map();
    for(const c of cps){
      const ls=byStore.get(c[0]),day=daily.get(c[1]);ls.a++;ls.v+=c[4];day.a++;day.v+=c[4];
      let cq=0,cv=0,cf=0,ct=0;
      const measured=qualifyCoupon(data,c,group);
+     if(measured.combos.length)comboCoupons++;
      for(const b of measured.combos){const r=comboSales.get(b.id);r.n++;r.units+=b.units;r.value+=b.value;r.q+=b.q;if(b.tagged)r.tagged++;}
      for(const line of measured.lines){
        if(!ids.has(line[0]))continue;
@@ -3202,7 +3214,7 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
      p.active=ds.length>0;
      p.part=ratio(p.n,cps.length);p.partSale=ratio(p.v,value);
    }
-   return {stores,cps,ds,group,remaining,value,quantity,count,tagged,comboSales,baseV:sum(cps.map(c=>c[4])),baseA:cps.length,byStore:[...byStore.values()],daily:[...daily.values()],consult:[...consult.values()],products:[...items.values()]};
+   return {stores,cps,ds,group,remaining,value,quantity,count,tagged,comboCoupons,comboSales,baseV:sum(cps.map(c=>c[4])),baseA:cps.length,byStore:[...byStore.values()],daily:[...daily.values()],consult:[...consult.values()],products:[...items.values()]};
  }
  function bundleRows(data,result){
    return data.combos.map(b=>{
@@ -3295,13 +3307,15 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
    const comparison=networkComparison(D,filters),N=comparison.totals,T=indicatorTotals(R);
    const share=(key,label)=>pct(ratio(T[key],N[key]))+' '+label;
    const saleGap=valid(T.saleRate)&&valid(N.saleRate)?(T.saleRate-N.saleRate)*100:null;
-   const cards=[['Venda dos SKUs',money(R.value),D.groups[filters.group],share('sales','da venda de kits/combos da rede')],['Participação na venda',pct(T.saleRate),'Base da seleção: '+money(R.baseV),'Rede: '+pct(N.saleRate)+(valid(saleGap)?' · '+(saleGap>0?'+':'')+saleGap.toLocaleString('pt-BR',{maximumFractionDigits:1})+' p.p. vs. rede':'')],['Cupons com item',integer(R.count),pct(T.attendanceRate)+' dos '+integer(R.baseA)+' atendimentos',share('coupons','dos cupons com item da rede')],['Peças em kits/combos',integer(R.quantity),'Kits e componentes alocados aos combos completos',share('pieces','das peças medidas na rede')],['Combos completos',integer(T.combos),'Conjuntos completos no mesmo cupom',share('combos','dos combos completos da rede')],['Saldo informado',integer(T.stock),'Soma dos saldos conhecidos; ausentes não viram zero',share('stock','do saldo informado da rede')],['Em trânsito informado',integer(T.transit),'Pedido pendente permanece separado',share('transit','do trânsito informado da rede')],['SKUs com saldo sem venda',integer(T.zero),'Sem saída medida em kits/combos nesta seleção',pct(T.zeroRate)+' dos '+integer(T.stocked)+' SKUs com saldo na seleção']];
+   const geographic=!!(filters.sup||filters.store),basePieces=sum(R.cps.map(c=>c[5]));
+   const cards=[['Venda dos kits/combos',money(R.value),'Faturamento total da seleção: '+money(R.baseV),pct(T.saleRate)+' do faturamento total da seleção'],['Part. no faturamento total',pct(T.saleRate),money(R.value)+' em kits/combos ÷ '+money(R.baseV)+' de faturamento total','Rede: '+pct(N.saleRate)+(geographic&&valid(saleGap)?' · '+(saleGap>0?'+':'')+saleGap.toLocaleString('pt-BR',{maximumFractionDigits:1})+' p.p. vs. rede':'')],['Cupons com item',integer(R.count),integer(R.count)+' de '+integer(R.baseA)+' atendimentos da seleção',pct(T.attendanceRate)+' dos atendimentos totais'],['Peças em kits/combos',integer(R.quantity),integer(R.quantity)+' de '+integer(basePieces)+' peças vendidas na seleção',pct(ratio(R.quantity,basePieces))+' das peças totais vendidas'],['Combos completos',integer(T.combos),integer(R.comboCoupons)+' atendimentos com combo; pode haver mais de um conjunto por cupom',pct(ratio(R.comboCoupons,R.baseA))+' dos atendimentos totais com combo'],['Saldo informado',integer(T.stock),'Saldo conhecido apenas dos kits e componentes do recorte',geographic?share('stock','do saldo de kits/componentes da rede'):'Última fotografia dos kits/componentes'],['Em trânsito informado',integer(T.transit),'Trânsito apenas dos kits e componentes; pendente separado',geographic?share('transit','do trânsito de kits/componentes da rede'):'Chegadas previstas dos kits/componentes'],['SKUs com saldo sem venda',integer(T.zero),'Sem saída medida em kits/combos nesta seleção',pct(T.zeroRate)+' dos '+integer(T.stocked)+' SKUs com saldo na seleção']];
    q('nxKpis').innerHTML=cards.map(([label,v,note,share])=>'<div class="nx-card"><span>'+label+'</span><strong>'+v+'</strong><b class="nx-network-share">'+share+'</b><small>'+note+'</small></div>').join('');
    const chosenSup=filters.sup||D.stores.find(s=>s.code===filters.store)?.sup||'',metric=compareMetrics[compareMetric],ranked=comparison.rows.slice().sort((a,b)=>compareMetric==='zeroRate'?(a[compareMetric]??2)-(b[compareMetric]??2):(b[compareMetric]??-1)-(a[compareMetric]??-1)),maxCompare=Math.max(.000001,...ranked.map(r=>r[compareMetric]||0));
-   q('nxCompareBase').textContent='Base da rede: '+D.groups[filters.group]+' · '+date(filters.from)+' a '+date(filters.to)+' · '+(filters.channel?({s:'Salão',o:'Omni',i:'iFood'})[filters.channel]:'todos os canais')+'. '+(metric[2]?'Percentuais mostram o peso de cada supervisora no total informado da rede.':'Taxas usam a base de cada supervisão; não devem ser somadas.'+(compareMetric==='zeroRate'?' Menor percentual de SKUs com saldo sem venda é melhor.':''));
+   q('nxCompareBase').textContent='Base da rede: '+D.groups[filters.group]+' · '+date(filters.from)+' a '+date(filters.to)+' · '+(filters.channel?({s:'Salão',o:'Omni',i:'iFood'})[filters.channel]:'todos os canais')+'. '+(metric[2]?'Em Venda de kits/combos, cada linha mostra o peso nos kits/combos da rede e o peso no faturamento total da própria supervisão.':'Taxas usam a base de cada supervisão; não devem ser somadas.'+(compareMetric==='zeroRate'?' Menor percentual de SKUs com saldo sem venda é melhor.':''));
    const fmt=(v,f)=>f==='money'?money(v):f==='pct'?pct(v):integer(v);
-   q('nxCompareBars').innerHTML=ranked.map(r=>'<article class="nx-compare-row'+(r.name===chosenSup?' selected':'')+'"><button type="button" data-nx-compare-sup="'+esc(r.name)+'" aria-label="Filtrar supervisora '+esc(r.name)+'">'+esc(r.name)+(r.name===chosenSup?' · selecionada':'')+'</button><div class="nx-compare-track"><i style="width:'+Math.max(0,100*(r[compareMetric]||0)/maxCompare)+'%"></i></div><div><strong>'+fmt(r[compareMetric],metric[1])+'</strong><small>'+(metric[2]?pct(r[metric[2]])+' do total da rede':'Rede: '+pct(N[compareMetric]))+'</small></div></article>').join('');
-   table('nxCompareTable',[c('name','Supervisora'),c('stores','Lojas','int'),c('sales','Venda kits/combos','money'),c('salesShare','% da venda da rede','pct'),c('saleRate','Part. faturamento da supervisão','pct'),c('saleGap','Diferença vs. rede (p.p.)','pp'),c('coupons','Cupons com item','int'),c('couponsShare','% dos cupons da rede','pct'),c('attendanceRate','Part. atend. da supervisão','pct'),c('pieces','Peças medidas','int'),c('piecesShare','% das peças da rede','pct'),c('combos','Combos completos','int'),c('combosShare','% dos combos da rede','pct'),c('stock','Saldo informado','int'),c('stockShare','% do saldo da rede','pct'),c('transit','Trânsito informado','int'),c('transitShare','% do trânsito da rede','pct'),c('zero','SKUs com saldo sem venda','int'),c('stocked','SKUs com saldo','int'),c('zeroRate','% dos SKUs com saldo sem venda','pct')],comparison.rows,'sales');
+   const comparisonDetail=r=>compareMetric==='sales'?'<small><b>'+pct(r.salesShare)+'</b> da venda de kits/combos da rede</small><small><b>'+pct(r.saleRate)+'</b> do faturamento total da supervisão</small><small>Faturamento total: '+money(r.baseV)+'</small>':compareMetric==='saleRate'?'<small>'+money(r.sales)+' em kits/combos ÷ '+money(r.baseV)+' de faturamento</small><small>Rede: '+pct(N.saleRate)+'</small>':'<small>'+(metric[2]?pct(r[metric[2]])+' do total da rede':'Rede: '+pct(N[compareMetric]))+'</small>';
+   q('nxCompareBars').innerHTML=ranked.map(r=>'<article class="nx-compare-row'+(r.name===chosenSup?' selected':'')+'"><button type="button" data-nx-compare-sup="'+esc(r.name)+'" aria-label="Filtrar supervisora '+esc(r.name)+'">'+esc(r.name)+(r.name===chosenSup?' · selecionada':'')+'</button><div class="nx-compare-track"><i style="width:'+Math.max(0,100*(r[compareMetric]||0)/maxCompare)+'%"></i></div><div><strong>'+fmt(r[compareMetric],metric[1])+'</strong>'+comparisonDetail(r)+'</div></article>').join('');
+   table('nxCompareTable',[c('name','Supervisora'),c('stores','Lojas','int'),c('sales','Venda kits/combos','money'),c('salesShare','% dos kits/combos da rede','pct'),c('baseV','Faturamento total da supervisão','money'),c('saleRate','% do faturamento da supervisão','pct'),c('saleGap','Diferença vs. rede (p.p.)','pp'),c('coupons','Cupons com item','int'),c('couponsShare','% dos cupons da rede','pct'),c('attendanceRate','Part. atend. da supervisão','pct'),c('pieces','Peças medidas','int'),c('piecesShare','% das peças da rede','pct'),c('combos','Combos completos','int'),c('combosShare','% dos combos da rede','pct'),c('stock','Saldo informado','int'),c('stockShare','% do saldo da rede','pct'),c('transit','Trânsito informado','int'),c('transitShare','% do trânsito da rede','pct'),c('zero','SKUs com saldo sem venda','int'),c('stocked','SKUs com saldo','int'),c('zeroRate','% dos SKUs com saldo sem venda','pct')],comparison.rows,'sales');
 
    const worst=R.byStore.filter(s=>s.a>0).map(perf).sort((a,b)=>(a.partA||0)-(b.partA||0))[0];
    q('nxAlerts').innerHTML=[['Priorizar estoque parado',integer(pairZero.length)+' combinações SKU/loja têm saldo informado e nenhuma venda no recorte.','zero'],['Proteger os próximos dias',integer(pairRisk.length)+' combinações SKU/loja com cobertura insuficiente até 24/12.','risk'],['Desenvolver participação',worst?worst.name+' tem '+pct(worst.partA)+' dos atendimentos com item do recorte. Compare com lojas da mesma supervisão.':'Sem atendimentos no recorte.','']].map(([t,b,m])=>'<article><strong>'+t+'</strong><p>'+esc(b)+'</p>'+(m?'<button type="button" data-nx-mode="'+m+'">Ver produtos por loja</button>':'')+'</article>').join('');
@@ -3480,6 +3494,17 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
  for(const key of ['VENDA DOS SKUS','CUPONS COM ITEM','PEÇAS EM KITS/COMBOS','COMBOS COMPLETOS','SALDO INFORMADO','EM TRÂNSITO INFORMADO'])cards[key]=(cards[key]||'')+' O percentual destacado abaixo mostra o valor desta seleção dividido pelo total da rede, nas mesmas datas, recorte e canal. Supervisora e loja não limitam o denominador da rede.';
  cards['PARTICIPAÇÃO NA VENDA']+=' A referência Rede usa a mesma taxa em todas as lojas; a diferença é em pontos percentuais, sem dividir um percentual pelo outro.';
  cards['SKUS COM SALDO SEM VENDA']+=' O percentual usa os SKUs com saldo positivo na própria seleção, pois a mesma referência pode estar sem venda em uma supervisão e vender em outra.';
+ Object.assign(cards,{
+  'VENDA DOS KITS/COMBOS':'Receita líquida somente dos kits e combos completos. O percentual destacado divide esta venda pelo faturamento total da seleção, incluindo os demais produtos no denominador. Exemplo: R$ 500 mil em kits/combos ÷ R$ 1 milhão total = 50%.',
+  'PART. NO FATURAMENTO TOTAL':'Venda dos kits/combos ÷ faturamento total da seleção × 100. Rede inteira usa o faturamento total da rede; supervisora usa o faturamento total dela; loja usa o faturamento total da loja. Os valores da conta aparecem abaixo. A referência Rede usa as mesmas datas, recorte e canal.',
+  'CUPONS COM ITEM':'Atendimentos com pelo menos um kit ou combo completo ÷ todos os atendimentos da seleção × 100. Não é o percentual dos cupons da campanha sobre si mesmos.',
+  'PEÇAS EM KITS/COMBOS':'Peças medidas em kits/combos completos ÷ quantidade total de peças dos cupons efetivados da seleção × 100. O denominador inclui todos os produtos. Cada kit pronto é uma unidade do SKU do estojo; os combos contam suas peças componentes.',
+  'COMBOS COMPLETOS':'Quantidade de conjuntos completos. O percentual usa atendimentos com pelo menos um combo completo ÷ todos os atendimentos da seleção. Um cupom com dois combos conta uma vez no percentual e dois conjuntos no número.',
+  'SALDO INFORMADO':'Saldo conhecido apenas dos kits e componentes selecionados. Quando uma loja ou supervisora é filtrada, a porcentagem representa seu peso no saldo desses mesmos SKUs da rede. Não é o estoque de todos os produtos da empresa.',
+  'EM TRÂNSITO INFORMADO':'Chegadas informadas apenas dos kits e componentes. Com uma loja ou supervisora filtrada, a porcentagem representa seu peso no trânsito dos mesmos SKUs na rede. Pedido pendente fica separado.'
+ });
+ overrides.nxCompareTable.baseV='Faturamento líquido total da supervisão: inclui todos os produtos. É o denominador para calcular o peso de kits/combos no faturamento dela.';
+ sections['Comparativo entre supervisoras']+=' No indicador Venda, cada linha exibe juntos: kits/combos da supervisão ÷ kits/combos da rede; e kits/combos da supervisão ÷ faturamento total da supervisão. Exemplo: R$ 500 mil ÷ R$ 1 milhão = 50% do faturamento.';
  const bubble=document.createElement('div');bubble.id='nxHelpBubble';bubble.className='nx-help-bubble';bubble.setAttribute('role','tooltip');bubble.hidden=true;view.appendChild(bubble);
  let owner=null,pinned=false;
  function close(){if(owner){owner.setAttribute('aria-expanded','false');owner.removeAttribute('aria-describedby');}owner=null;pinned=false;bubble.hidden=true;}
