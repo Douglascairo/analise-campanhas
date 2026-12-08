@@ -481,6 +481,11 @@ html.dl-ok .xbtn{display:inline-flex}
 
 
 
+
+
+
+
+
 /* ACTION_LAYOUT_START */
 /* Controle de ações — navegação e calendário, sem alterar os dados. */
 body{margin:0;--nav-width:248px}
@@ -621,6 +626,7 @@ main.wrap{padding-top:24px}
 .nx .nx-network-share{display:block;color:#0078ac;font:600 15px/1.45 Figtree,sans-serif;margin:0 0 10px}.nx-compare-bars{display:grid;gap:12px;margin:20px 0}.nx-compare-row{display:grid;grid-template-columns:155px minmax(60px,1fr) 180px;gap:16px;align-items:center;padding:13px 16px;background:var(--soft,#edf4fa);border:1px solid transparent;border-radius:12px}.nx-compare-row.selected{border-color:#0c9fe6;background:#e6f5ff}.nx .nx-compare-row>button{background:transparent;border:0;text-align:left;padding:4px;color:var(--ink,#192b36)}.nx-compare-track{height:14px;background:#d7e7f1;border-radius:10px;overflow:hidden}.nx-compare-track i{display:block;height:100%;background:#0c9fe6;border-radius:10px}.nx-compare-row>div:last-child{text-align:right}.nx-compare-row strong{font:600 19px Outfit,sans-serif}.nx-compare-row small{display:block;font-size:13px;color:var(--muted,#617483);margin-top:4px}@media(max-width:650px){.nx-compare-row{grid-template-columns:1fr 1fr;gap:10px}.nx-compare-track{grid-row:2;grid-column:1 / -1}.nx-compare-row>div:last-child{grid-column:2;grid-row:1}.nx-compare-row strong{font-size:17px}}
 @media(min-width:651px){.nx-compare-row{grid-template-columns:155px minmax(60px,1fr) 300px}}.nx-compare-row small b{font-weight:700;color:#0077b5}
 .nx-pdf-tools{display:flex;flex-wrap:wrap;align-items:end;gap:15px;margin-top:15px;padding:16px;background:var(--soft,#edf5fa);border-radius:10px}.nx-pdf-tools label{display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--muted,#617483)}.nx-pdf-tools select{min-height:42px;min-width:210px;padding:8px;border:1px solid #b7d1e2;border-radius:8px;color:var(--ink,#192b36);background:var(--card,#fff);font:inherit}.nx .nx-pdf-tools button{min-height:42px}.nx button:disabled{opacity:.5;cursor:not-allowed}.nx-pdf-stores{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.nx #nxPdfStatus{color:#0077b5;font-weight:600}#nxStockStoresTable td:nth-child(4){min-width:240px}#nxStockStoresTable td:nth-child(5){min-width:280px}
+.nx .nx-combo-band td,.nx .nx-kit-band td{position:static!important;max-width:none;padding:16px;background:#e5f4fb}.nx .nx-combo-band.blocked td{background:#fff0f1;border-left:4px solid #cb344c}.nx .nx-combo-band.unknown td{background:#fff7e7;border-left:4px solid #c18a22}.nx-combo-band strong,.nx-kit-band strong{display:block;font:600 17px Outfit,sans-serif;max-width:1050px}.nx-combo-band div{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;max-width:1050px}.nx-combo-band b{background:var(--card,#fff);padding:6px 10px;border-radius:6px;color:#0076a8}.nx-combo-band p{max-width:1050px;margin:8px 0 0;font-size:13px}.nx .nx-kit-band td{background:#eaf0f5}.nx .nx-context-row td{background:#f5f7fa;color:#526777}.nx .nx-missing-cell{color:#bb213d!important;font-weight:700;background:#fff0f1!important}.nx .nx-unknown-cell{color:#94620f!important;font-weight:600;background:#fff7e7!important}
 
 /* NATAL_CSS_END */
 
@@ -2772,6 +2778,11 @@ renderOUI(); renderRouge();
 
 
 
+
+
+
+
+
 /* ACTION_UI_START */
 /* Progressive enhancement: keeps existing calculations and export handlers. */
 (function refineActionDashboard(){
@@ -3250,6 +3261,42 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
    const baseTransit=baseRows.length&&baseRows.every(b=>b&&valid(b.transit))?sum(baseRows.map(b=>b.transit)):null;
    return {stores,cps,ds,group,remaining,value,quantity,count,tagged,comboCoupons,comboSales,baseStock,baseTransit,baseV:sum(cps.map(c=>c[4])),baseA:cps.length,byStore:[...byStore.values()],daily:[...daily.values()],consult:[...consult.values()],products:[...items.values()]};
  }
+ function comboCapacity(components){
+   const req=c=>valid(c.required)&&c.required>0?c.required:1;
+   const cap=components.length&&components.every(c=>valid(c.stock))?Math.max(0,Math.min(...components.map(c=>Math.floor(Math.max(0,c.stock)/req(c))))):null;
+   const incoming=components.length&&components.every(c=>valid(c.stock)&&valid(c.transit))?Math.max(0,Math.min(...components.map(c=>Math.floor(Math.max(0,c.stock+c.transit)/req(c))))):null;
+   const unknown=components.filter(c=>!valid(c.stock)),missing=components.filter(c=>valid(c.stock)&&c.stock<req(c));
+   const limiting=cap===null?[]:components.filter(c=>Math.floor(Math.max(0,c.stock)/req(c))===cap);
+   return {cap,incoming,unknown:unknown.map(c=>c.sku),missing:missing.map(c=>({sku:c.sku,desc:c.desc,units:Math.max(0,req(c)-c.stock)})),limiting:limiting.map(c=>c.sku)};
+ }
+ function stockGroups(data,result,{search='',mode=''}={}){
+   const bySku=new Map(result.products.map(p=>[p.sku,p])),byStore=new Map(result.byStore.map(s=>[s.code,s]));
+   const needle=search.trim().toLocaleLowerCase('pt-BR'),match=s=>!needle||String(s).toLocaleLowerCase('pt-BR').includes(needle);
+   const qualifies=c=>mode==='zero'?c.q===0&&c.stock>0:mode==='risk'?c.gap>0:mode==='missing'?!valid(c.stock):mode==='sold'?c.q>0:c.q===0&&c.stock>0||c.gap>0;
+   function component(sku,store,required=1){
+     const p=bySku.get(sku)||data.catalog[sku]||{sku,desc:'Descrição não informada'},d=p.positionDetails?.[store.code]||{q:0,n:0,v:0,full:0},st=data.stock[sku]?.[store.code],risk=stockRisk(d.q,result.ds.length,st?.[0],st?.[1],result.remaining);
+     return {sku,desc:p.desc,storeCode:store.code,store:store.name,sup:store.sup,required,...d,stock:st?.[0]??null,transit:st?.[1]??null,discount:d.full>0&&d.v<d.full-.005?1-d.v/d.full:null,part:ratio(d.n,byStore.get(store.code)?.a),cover:risk.cover,gap:risk.gap,state:risk.state};
+   }
+   const groups=[];
+   for(const store of result.stores){
+     if(result.group!=='kits')for(const b of data.combos){
+       const components=b.items.map(s=>component(s,store,b.required?.[s]||1)),capacity=comboCapacity(components);
+       const groupSearch=!!needle&&match(b.id+' '+b.name),seeds=components.filter(c=>qualifies(c)&&(groupSearch||match(c.sku+' '+c.desc)));
+       const structural=!mode&&(!needle||groupSearch||components.some(c=>match(c.sku+' '+c.desc)))&&(capacity.cap===0||capacity.cap===null)&&components.some(c=>c.stock>0||c.transit>0||c.q>0);
+       if(!seeds.length&&!structural)continue;
+       const state=capacity.cap===null?'Capacidade não determinada':capacity.cap===0?'Bloqueado: falta componente':components.every(c=>c.q===0)?'Montável, sem venda medida':'Montável';
+       const missing=capacity.missing.map(c=>c.sku+' - '+c.desc+' (faltam '+c.units+' un. para 1 combo)').join(' | ');
+       const unknown=capacity.unknown.map(s=>s+' - '+(data.catalog[s]?.desc||'')).join(' | ');
+       const limiting=capacity.limiting.map(s=>s+' - '+(data.catalog[s]?.desc||'')).join(' | ');
+       groups.push({key:store.code+'|combo|'+b.id,id:b.id,name:b.name,kind:'combo',storeCode:store.code,store:store.name,sup:store.sup,...capacity,missingText:missing||'Nenhum faltante conhecido para 1 combo',unknownText:unknown,limitingText:limiting||'Não determinado',state,rank:capacity.cap===0?0:capacity.cap===null?1:components.every(c=>c.q===0)?2:3,stockTotal:sum(components.map(c=>c.stock)),components:components.map(c=>({...c,combo:b.id+' - '+b.name,role:seeds.some(s=>s.sku===c.sku)?'Alerta do filtro':'Contexto: compõe o combo',condition:!valid(c.stock)?'Saldo não informado':c.stock<c.required?'Falta para 1 combo':capacity.limiting.includes(c.sku)?'Item limitante':'Disponível'}))});
+     }
+     if(result.group!=='combos')for(const p of result.products.filter(p=>p.groups.includes('kits'))){
+       const c=component(p.sku,store);if(!qualifies(c)||!match(c.sku+' '+c.desc+' Kit pronto'))continue;
+       groups.push({key:store.code+'|kit|'+c.sku,id:c.sku,name:c.desc,kind:'kit',storeCode:store.code,store:store.name,sup:store.sup,cap:valid(c.stock)?Math.max(0,Math.floor(c.stock)):null,incoming:valid(c.stock)&&valid(c.transit)?Math.max(0,Math.floor(c.stock+c.transit)):null,missingText:'Kit pronto: dispensa montagem',unknownText:valid(c.stock)?'':c.sku,limitingText:'Kit pronto',state:c.state,rank:4,stockTotal:c.stock||0,components:[{...c,combo:'Kit pronto',role:'Alerta do filtro',condition:valid(c.stock)?c.stock>0?'Kit disponível':'Sem saldo':'Saldo não informado'}]});
+     }
+   }
+   return groups.sort((a,b)=>a.sup.localeCompare(b.sup)||a.store.localeCompare(b.store)||a.rank-b.rank||b.stockTotal-a.stockTotal||a.id.localeCompare(b.id));
+ }
  function bundleRows(data,result){
    return data.combos.map(b=>{
      const measured=result.comboSales?.get(b.id)||{n:0,units:0,value:0,q:0,tagged:0};let partial=0;
@@ -3259,11 +3306,10 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
      }
      const capacities=result.stores.map(store=>{
        const s=b.items.map(code=>data.stock[code]?.[store.code]);
-       const cap=s.every(v=>v&&valid(v[0]))?Math.max(0,Math.floor(Math.min(...s.map(v=>v[0])))):null;
-       const incoming=s.every(v=>v&&valid(v[0])&&valid(v[1]))?Math.max(0,Math.floor(Math.min(...s.map(v=>v[0]+v[1])))):null;
+       const {cap,incoming}=comboCapacity(b.items.map((sku,i)=>({sku,required:b.required?.[sku]||1,stock:s[i]?.[0],transit:s[i]?.[1]})));
        return {...store,cap,incoming};
      });
-     return {...b,...measured,partial,cap:capacities.every(s=>valid(s.cap))?sum(capacities.map(s=>s.cap)):null,knownCap:sum(capacities.map(s=>s.cap)),capacities};
+     return {...b,...measured,partial,cap:capacities.every(s=>valid(s.cap))?sum(capacities.map(s=>s.cap)):null,incoming:capacities.every(s=>valid(s.incoming))?sum(capacities.map(s=>s.incoming)):null,knownCap:sum(capacities.map(s=>s.cap)),capacities};
    });
  }
  function transferRows(data,result){
@@ -3301,7 +3347,7 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
    return {network,totals,rows};
  }
  function comboLabel(data,sku){const combos=data.combos.filter(b=>b.items.includes(sku)).map(b=>b.id+' - '+b.name);if(data.catalog[sku]?.groups.includes('kits'))combos.unshift('Kit pronto');return combos.join(' | ')||'Não integra combo mapeado';}
- const core={summarize,qualifyCoupon,stockRisk,stockSum,bundleRows,transferRows,valid,ratio,eligible,indicatorTotals,networkComparison,comboLabel};
+ const core={summarize,qualifyCoupon,stockRisk,stockSum,bundleRows,transferRows,valid,ratio,eligible,indicatorTotals,networkComparison,comboLabel,comboCapacity,stockGroups};
  if(typeof module!=='undefined'&&module.exports)module.exports=core;
  if(typeof document==='undefined'||typeof NATAL_DATA==='undefined'||!document.body?.prepend||!document.getElementById('actionSidebar'))return;
  const D=NATAL_DATA,q=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3316,7 +3362,7 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
  const comparePanel=document.createElement('div');comparePanel.innerHTML=block('nxCompareTable','Comparativo entre supervisoras','Rede inteira nas mesmas datas, recorte e canal selecionados. O filtro de supervisora/loja destaca a supervisão escolhida; a comparação mantém as cinco supervisoras.','<div class="nx-fields"><label>Indicador para comparar<select id="nxCompareMetric" aria-label="Indicador do comparativo de supervisoras"></select></label></div><p id="nxCompareBase"></p><div id="nxCompareBars" class="nx-compare-bars"></div>');q('nxKpis').after(comparePanel.firstElementChild);
  const compareMetrics={sales:['Venda de kits/combos','money','salesShare'],coupons:['Cupons com item','int','couponsShare'],pieces:['Peças em kits/combos','int','piecesShare'],combos:['Combos completos','int','combosShare'],stock:['Saldo informado','int','stockShare'],transit:['Em trânsito informado','int','transitShare'],saleRate:['Participação no faturamento','pct',null],attendanceRate:['Participação nos atendimentos','pct',null],zeroRate:['SKUs com saldo sem venda (%)','pct',null]};
  q('nxCompareMetric').innerHTML=Object.entries(compareMetrics).map(([k,m])=>'<option value="'+k+'">'+m[0]+'</option>').join('');q('nxCompareMetric').addEventListener('change',e=>{compareMetric=e.target.value;render();});
- const pairPanel=document.createElement('div');pairPanel.innerHTML=block('nxStockStoresTable','Alertas de estoque por loja','SKU e loja lado a lado: saldo parado, falta de cobertura ou chegada em trânsito. O filtro de prioridade acima também se aplica.','<div class="nx-pdf-tools"><label>Supervisora para os PDFs<select id="nxPdfSup" aria-label="Supervisora dos PDFs de Natal"><option value="">Selecione a supervisora</option></select></label><button type="button" id="nxPdfAll" data-nx-pdf-all disabled>Baixar PDFs por loja (.zip)</button></div><p id="nxPdfScope"></p><div id="nxPdfStores" class="nx-pdf-stores"></div><p id="nxPdfStatus" role="status"></p><p id="nxPairCount"></p><button id="nxPairMore" type="button" hidden>Mostrar mais 100 combinações</button>');q('nxSkuTable').closest('section').after(pairPanel.firstElementChild);
+ const pairPanel=document.createElement('div');pairPanel.innerHTML=block('nxStockStoresTable','Alertas de estoque por loja','Combos agrupados por loja com todos os componentes, capacidade real e item limitante. O filtro escolhe o bloco; componentes de contexto permanecem visíveis. Kits prontos aparecem separados.','<div class="nx-pdf-tools"><label>Supervisora para os PDFs<select id="nxPdfSup" aria-label="Supervisora dos PDFs de Natal"><option value="">Selecione a supervisora</option></select></label><button type="button" id="nxPdfAll" data-nx-pdf-all disabled>Baixar PDFs por loja (.zip)</button></div><p id="nxPdfScope"></p><div id="nxPdfStores" class="nx-pdf-stores"></div><p id="nxPdfStatus" role="status"></p><p id="nxPairCount"></p><button id="nxPairMore" type="button" hidden>Mostrar mais 100 combinações</button>');q('nxSkuTable').closest('section').after(pairPanel.firstElementChild);
  q('nxPdfSup').innerHTML+=[...new Set(D.stores.map(s=>s.sup))].sort().map(v=>'<option>'+esc(v)+'</option>').join('');q('nxPdfSup').addEventListener('change',e=>{filters.sup=e.target.value;filters.store='';q('nxSup').value=filters.sup;storesOptions();drill='';limit=100;render();});
  q('nxGroup').innerHTML=Object.entries(D.groups).map(([v,n])=>'<option value="'+v+'">'+esc(n)+'</option>').join('');q('nxGroup').value=filters.group;
  q('nxSup').innerHTML+=[...new Set(D.stores.map(s=>s.sup))].sort().map(s=>'<option>'+esc(s)+'</option>').join('');
@@ -3335,6 +3381,26 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
  const c=(k,n,f)=>({k,n,f}),productColumns=[c('sku','SKU'),c('desc','Descrição'),c('discount','Desc. aplicado','pct')];
  function perf(r){return {...r,partV:ratio(r.pv,r.v),partA:ratio(r.n,r.a),tk:ratio(r.cupV,r.n)};}
  const perfCols=[c('name','Supervisora / loja'),c('a','Atendimentos totais','int'),c('v','Venda total','money'),c('n','Cupons do recorte','int'),c('partA','Part. atend.','pct'),c('q','Unidades','int'),c('pv','Venda SKUs','money'),c('partV','Part. faturamento total','pct'),c('tk','Ticket cupom com item','money')];
+ function renderStockGroups(groups){
+   const columns=[c('sup','Supervisora'),c('store','Loja'),c('sku','SKU'),c('desc','Descrição'),c('combo','Combo / kit'),c('required','Qtd. por combo','int'),c('stock','Saldo','int'),c('transit','Trânsito','int'),c('condition','Condição do componente'),c('q','Peças medidas','int'),c('discount','Desc. aplicado','pct'),c('role','Papel no filtro')];
+   const state=sorts.nxStockStoresTable||{key:'stock',desc:true};
+   const groupValue=(g,key)=>['stock','transit','q','n'].includes(key)?sum(g.components.map(c=>c[key])):g[key]||g.name;
+   const ordered=groups.slice().sort((a,b)=>a.sup.localeCompare(b.sup)||a.store.localeCompare(b.store)||(a.kind==='kit'?1:0)-(b.kind==='kit'?1:0)||a.rank-b.rank||((typeof groupValue(a,state.key)==='number'?groupValue(a,state.key)-groupValue(b,state.key):String(groupValue(a,state.key)).localeCompare(String(groupValue(b,state.key))))*(state.desc?-1:1)));
+   const visible=ordered.slice(0,limit),body=[];let kitStore='';
+   q('nxStockStoresTable').querySelector('thead').innerHTML='<tr>'+columns.map(col=>'<th scope="col"><button type="button" data-nx-table="nxStockStoresTable" data-nx-sort="'+col.k+'">'+col.n+(col.k===state.key?(state.desc?' ▾':' ▴'):'')+'</button></th>').join('')+'</tr>';
+   for(const g of visible){
+     if(g.kind==='combo')body.push('<tr class="nx-combo-band '+(g.cap===0?'blocked':g.cap===null?'unknown':'ready')+'"><td colspan="'+columns.length+'"><strong>'+esc(g.sup+' / '+g.store+' · '+g.id+' - '+g.name)+'</strong><div><b>'+(!valid(g.cap)?'Capacidade não determinada':integer(g.cap)+' combos montáveis agora')+'</b><b>'+(!valid(g.incoming)?'Após trânsito: não determinado':integer(g.incoming)+' após o trânsito (total potencial)')+'</b><span>'+esc(g.state)+'</span></div><p>Item limitante: '+esc(g.limitingText)+'<br>Faltante: '+esc(g.missingText)+(g.unknownText?'<br>Saldo não informado: '+esc(g.unknownText):'')+'</p></td></tr>');
+     else if(kitStore!==g.storeCode){kitStore=g.storeCode;body.push('<tr class="nx-kit-band"><td colspan="'+columns.length+'"><strong>'+esc(g.sup+' / '+g.store)+' · Kits prontos — saldo do estojo, sem montagem</strong></td></tr>');}
+     for(const r of g.components)body.push('<tr class="'+(r.role.startsWith('Contexto')?'nx-context-row':'')+'">'+columns.map(col=>'<td class="'+(col.f==='int'||col.f==='pct'?'nx-num ':'')+(col.k==='condition'&&r.condition.startsWith('Falta')?'nx-missing-cell':col.k==='condition'&&r.condition.includes('não informado')?'nx-unknown-cell':'')+'">'+ (col.f==='int'?integer(r[col.k]):col.f==='pct'?pct(r[col.k]):esc(r[col.k]??'—'))+'</td>').join('')+'</tr>');
+   }
+   q('nxStockStoresTable').querySelector('tbody').innerHTML=body.join('')||'<tr><td colspan="'+columns.length+'">Nenhum combo ou kit corresponde aos filtros.</td></tr>';
+   const flat=ordered.flatMap(g=>g.components.map(r=>({...r,groupKey:g.key,groupId:g.id,groupName:g.name,kind:g.kind,cap:g.cap,incoming:g.incoming,missingText:g.missingText,limitingText:g.limitingText,unknownText:g.unknownText,groupState:g.state})));pdfRows=flat;
+   const head=['Supervisora','Loja','SKU','Descrição','Combo / kit','Qtd. por combo','Saldo','Trânsito','Montáveis agora (grupo)','Após trânsito (grupo)','Item faltante','Item limitante','Saldo não informado','Condição do componente','Papel no filtro','Peças medidas','Cupons','Desc. aplicado','Part. atend.','Situação do grupo'];
+   exports.set('nxStockStoresTable',{name:'Componentes por combo',head,rows:flat.map(r=>[r.sup,r.store,r.sku,r.desc,r.combo,r.kind==='kit'?null:r.required,r.stock,r.transit,r.kind==='kit'?null:r.cap,r.kind==='kit'?null:r.incoming,r.missingText,r.limitingText,r.unknownText||null,r.condition,r.role,r.q,r.n,r.discount,r.part,r.groupState]),pct:[17,18],widths:[16,25,12,48,48,15,12,12,20,20,60,50,40,28,30,15,12,16,16,30]});
+   exports.set('nxGroupSummary',{name:'Resumo de montagem',head:['Supervisora','Loja','Tipo','Código','Combo / kit','Montáveis agora','Após trânsito (total potencial)','Item faltante','Item limitante','Saldo não informado','Situação'],rows:ordered.map(g=>[g.sup,g.store,g.kind==='kit'?'Kit pronto':'Combo',g.id,g.name,g.kind==='kit'?null:g.cap,g.kind==='kit'?null:g.incoming,g.missingText,g.limitingText,g.unknownText||null,g.state]),widths:[16,25,15,14,55,20,26,60,55,45,35]});
+   q('nxPairCount').textContent=visible.length+' de '+ordered.length+' blocos · '+flat.length+' linhas de componentes/kits. Excel e PDF incluem todos os blocos filtrados. Contexto acompanha o combo mesmo fora do filtro individual. Não some capacidades repetidas nas linhas; use Resumo de montagem.';
+   q('nxPairMore').hidden=visible.length>=ordered.length;q('nxPairMore').textContent='Mostrar mais 100 blocos';
+ }
  function render(){
    const R=last=summarize(D,filters);if(filters.from>filters.to){q('nxError').textContent='A data inicial precisa ser anterior à final.';q('nxError').hidden=false;return;}q('nxError').hidden=true;
    q('nxSource').textContent=date(filters.from)+' a '+date(filters.to)+' · '+R.stores.length+' lojas · cupons até '+date(D.through)+'. Estoque de '+D.stockReference+', exportado '+D.stockExport+'.';
@@ -3375,15 +3441,14 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
    let prods=R.products.map(p=>({...p,planned:(p.planned||[]).map(v=>v.toLocaleString('pt-BR')+'%').join(' / '),periods:[...new Set((p.promotionWindows||[{start:D.start,end:D.end}]).map(w=>date(w.start)+' a '+date(w.end)))].join(' · '),knownLabel:p.known+'/'+R.stores.length+' lojas',state:p.risk.state,cover:p.risk.cover,need:p.risk.need,gap:p.risk.gap}));
    prods=prods.filter(p=>(!search||(p.sku+' '+p.desc).toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')))&&(!productMode||productMode==='zero'&&p.q===0&&p.knownStock>0&&p.active||productMode==='risk'&&p.gap>0||productMode==='missing'&&p.stock===null||productMode==='sold'&&p.q>0));
    table('nxSkuTable',[...productColumns,c('planned','Descontos possíveis · tabela'),c('periods','Janelas promocionais / ciclo'),c('q','Peças medidas','int'),c('free','Saídas a título de brinde','int'),c('n','Cupons com SKU','int'),c('part','Part. atend.','pct'),c('v','Venda líquida SKU','money'),c('partSale','Part. no recorte','pct'),c('stock','Saldo completo','int'),c('knownStock','Saldo conhecido','int'),c('knownLabel','Cobertura da informação'),c('transit','Trânsito completo','int'),c('pending','Pedido pendente','int'),c('cover','Cobertura dias','int'),c('need','Necessidade até 24/12','int'),c('gap','Falta após trânsito','int'),c('state','Situação')],prods,'v');
-   const pairRows=pairs.filter(p=>(!search||(p.sku+' '+p.desc).toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')))&&(!productMode?p.active&&(p.q===0&&p.stock>0||p.gap>0):productMode==='zero'?p.active&&p.q===0&&p.stock>0:productMode==='risk'?p.active&&p.gap>0:productMode==='missing'?p.stock===null:p.q>0));
-   table('nxStockStoresTable',[c('sup','Supervisora'),c('store','Loja'),...productColumns.slice(0,2),c('combo','Combo / kit'),...productColumns.slice(2),c('q','Unidades','int'),c('n','Cupons','int'),c('part','Part. atend.','pct'),c('stock','Saldo','int'),c('transit','Trânsito','int'),c('cover','Cobertura dias','int'),c('gap','Falta até 24/12','int'),c('state','Situação')],pairRows,'stock');
+   const groups=stockGroups(D,R,{search,mode:productMode});renderStockGroups(groups);
    const pdfSup=filters.sup||D.stores.find(s=>s.code===filters.store)?.sup||'';q('nxPdfSup').value=pdfSup;q('nxPdfAll').disabled=!pdfSup;
-   q('nxPdfScope').textContent=pdfSup?'PDFs de '+pdfSup+' · '+R.stores.length+' lojas na seleção. Aplicam-se período, recorte, canal, busca e prioridade atuais; cada PDF contém todos os itens filtrados da loja.':'Selecione a supervisora aqui ou no filtro geral para baixar os PDFs separados por loja.';
-   q('nxPdfStores').innerHTML=pdfSup?R.stores.filter(s=>s.sup===pdfSup).map(s=>'<button type="button" data-nx-pdf-store="'+s.code+'">PDF · '+esc(s.name)+' ('+pdfRows.filter(r=>r.storeCode===s.code).length+' itens)</button>').join(''):'';
+   q('nxPdfScope').textContent=pdfSup?'PDFs de '+pdfSup+' · '+R.stores.length+' lojas na seleção. Aplicam-se período, recorte, canal, busca e prioridade atuais; cada PDF contém os blocos selecionados e todos os seus componentes, inclusive os de contexto.':'Selecione a supervisora aqui ou no filtro geral para baixar os PDFs separados por loja.';
+   q('nxPdfStores').innerHTML=pdfSup?R.stores.filter(s=>s.sup===pdfSup).map(s=>{const rows=pdfRows.filter(r=>r.storeCode===s.code),combos=new Set(rows.filter(r=>r.kind==='combo').map(r=>r.groupKey)).size,kits=rows.filter(r=>r.kind==='kit').length;return '<button type="button" data-nx-pdf-store="'+s.code+'">PDF · '+esc(s.name)+' ('+combos+' combos + '+kits+' kits)</button>';}).join(''):'';
    const channels=R.products.filter(p=>p.q>0||filters.group==='brindes'&&p.free>0).map(p=>{const total=sum(Object.values(p.ch).map(v=>v[0]));return {...p,total,s:p.ch.s[0],o:p.ch.o[0],i:p.ch.i[0],ps:ratio(p.ch.s[0],total),po:ratio(p.ch.o[0],total),pi:ratio(p.ch.i[0],total)};});
    table('nxChannelTable',[...productColumns,c('total','Saída total','int'),c('s','Salão un.','int'),c('ps','Salão %','pct'),c('o','Omni un.','int'),c('po','Omni %','pct'),c('i','iFood un.','int'),c('pi','iFood %','pct'),c('v','Venda líquida','money')],channels,'total');
    const bundles=bundleRows(D,R).map(b=>({...b,partRevenue:ratio(b.value,R.baseV),components:b.items.map(s=>s+' '+(D.catalog[s]?.desc||'')).join(' + ')}));
-   table('nxCombosTable',[c('id','Código combo'),c('name','Combo Natal'),c('components','Componentes'),c('n','Cupons completos','int'),c('units','Combos completos','int'),c('value','Venda dos combos','money'),c('partRevenue','Part. faturamento total','pct'),c('tagged','Cupons completos com tag Natal','int'),c('cap','Montáveis · base completa','int'),c('knownCap','Montáveis em lojas com base','int')],bundles,'n');
+   table('nxCombosTable',[c('id','Código combo'),c('name','Combo Natal'),c('components','Componentes'),c('n','Cupons completos','int'),c('units','Combos completos','int'),c('value','Venda dos combos','money'),c('partRevenue','Part. faturamento total','pct'),c('tagged','Cupons completos com tag Natal','int'),c('cap','Montáveis · base completa','int'),c('incoming','Após trânsito · base completa','int'),c('knownCap','Montáveis em lojas com base','int')],bundles,'n');
    const transfers=transferRows(D,R);table('nxTransferTable',[...productColumns,c('fromSup','Supervisora origem'),c('from','Loja origem'),c('toSup','Supervisora destino'),c('to','Loja destino'),c('q','Un. sugeridas','int'),c('fromStock','Saldo origem','int'),c('toStock','Saldo destino','int')],transfers,'q');
    const cons=R.consult.map(r=>{const store=D.stores.find(s=>s.code===r.s);return {...r,store:store.name,sup:store.sup,partA:ratio(r.n,r.a),partV:ratio(r.pv,r.v)};});
    table('nxConsultTable',[c('sup','Supervisora'),c('store','Loja'),c('name','Consultora'),c('a','Atendimentos totais','int'),c('n','Cupons com item','int'),c('partA','Part. atend.','pct'),c('q','Unidades','int'),c('pv','Venda dos SKUs','money'),c('v','Venda total consultora','money'),c('partV','Part. faturamento total','pct')],cons,'pv');
@@ -3423,7 +3488,7 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
    }
    const button=e.target.closest('[data-nx-export]');if(!button)return;
    const spec=exports.get(button.dataset.nxExport);if(!spec)return;
-   try{const base='Natal2026_'+button.dataset.nxExport+'_'+filters.from+'_'+filters.to;const file=sheetFile({base,periodo:date(filters.from)+' a '+date(filters.to),sheets:[spec,{name:'Fontes e premissas',head:['Campo','Informação'],rows:[['Recorte',D.groups[filters.group]||filters.group],['Base do comparativo','Rede inteira; mesmas datas, recorte e canal; supervisora e loja são destaque e não limitam o comparativo'],['Estoque',D.stockReference+'; exportado '+D.stockExport],['Venda','Somente kits e combos completos; avulsos e excedentes excluídos; EFETIVADO'],['Desconto aplicado','1 - receita / preço cheio; demais ofertas condicionais da tabela'],['Estoque ausente','Em branco; nunca convertido em zero'],['Combos','Conjuntos completos no cupom; receita proporcional às peças alocadas; composição não comprova preço promocional'],['Remanejamento','Cenário linear até 24/12; verificar logística'],...Object.entries(D.sourceFiles)]}]});await(await claude.use('downloads')).save(file);q('nxExportStatus').textContent='Arquivo exportado com todos os resultados do recorte.';}catch(error){q('nxExportStatus').textContent='Não foi possível exportar: '+error.message;}
+   try{const base='Natal2026_'+button.dataset.nxExport+'_'+filters.from+'_'+filters.to;const file=sheetFile({base,periodo:date(filters.from)+' a '+date(filters.to),sheets:[spec,...(button.dataset.nxExport==='nxStockStoresTable'?[exports.get('nxGroupSummary')]:[]),{name:'Fontes e premissas',head:['Campo','Informação'],rows:[['Recorte',D.groups[filters.group]||filters.group],['Base do comparativo','Rede inteira; mesmas datas, recorte e canal; supervisora e loja são destaque e não limitam o comparativo'],['Estoque',D.stockReference+'; exportado '+D.stockExport],['Venda','Somente kits e combos completos; avulsos e excedentes excluídos; EFETIVADO'],['Desconto aplicado','1 - receita / preço cheio; demais ofertas condicionais da tabela'],['Estoque ausente','Em branco; nunca convertido em zero'],['Combos','Todos os componentes acompanham o bloco; linhas Contexto podem estar fora do filtro individual. Capacidade repetida nas linhas: não somar; usar Resumo de montagem. Saldo desconhecido impede determinar capacidade. Trânsito é apenas potencial.'],['Remanejamento','Cenário linear até 24/12; verificar logística'],...Object.entries(D.sourceFiles)]}]});await(await claude.use('downloads')).save(file);q('nxExportStatus').textContent='Arquivo exportado com todos os resultados do recorte.';}catch(error){q('nxExportStatus').textContent='Não foi possível exportar: '+error.message;}
  });
  storesOptions();if(location.hash==='#natal')activate();
 })();
@@ -3436,44 +3501,38 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
  const value=x=>num(x)?x.toLocaleString('pt-BR',{maximumFractionDigits:1}):'-';
  const percent=x=>num(x)?(x*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'-';
  function create(jsPDF,meta,rows){
-   const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
-   doc.setProperties({title:'Natal 2026 - '+meta.store,subject:'Kits e combos - alertas por loja',author:'Sfera Multifranquias'});
-   const margin=12,width=273,bottom=190,lineHeight=3.4;
-   const columns=[['sku','SKU',15],['desc','Descrição',58],['combo','Combo / kit',55],['discount','Desc. aplicado',15],['q','Peças medidas',14],['n','Cupons',14],['part','Part. atend.',17],['stock','Saldo',14],['transit','Trânsito',14],['cover','Cobertura dias',17],['gap','Falta até 24/12',17],['state','Situação',23]];
-   const format=(row,key)=>key==='discount'||key==='part'?percent(row[key]):['q','n','stock','transit','cover','gap'].includes(key)?value(row[key]):text(row[key]);
-   function writeWrapped(s,x,y,w,size=8){doc.setFontSize(size);const lines=doc.splitTextToSize(text(s),w);doc.text(lines,x,y);return lines.length*lineHeight;}
+   const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});doc.setProperties({title:'Natal 2026 - '+meta.store,subject:'Montagem de combos e kits por loja',author:'Sfera Multifranquias'});
+   const margin=12,width=273,bottom=190,lineHeight=3.6;
+   const columns=[['sku','SKU',15],['desc','Descrição',80],['required','Qtd. por combo',12],['stock','Saldo',18],['transit','Trânsito',18],['condition','Condição do componente',37],['q','Peças medidas',18],['discount','Desc. aplicado',17],['role','Papel no filtro',58]];
+   const groups=[];for(const row of rows){let g=groups.find(g=>g.key===row.groupKey);if(!g){g={key:row.groupKey,id:row.groupId,name:row.groupName,kind:row.kind,cap:row.cap,incoming:row.incoming,missing:row.missingText,limiting:row.limitingText,unknown:row.unknownText,state:row.groupState,rows:[]};groups.push(g);}g.rows.push(row);}
+   const combos=groups.filter(g=>g.kind==='combo'),kits=groups.filter(g=>g.kind==='kit').flatMap(g=>g.rows);
+   const format=(r,k)=>k==='discount'?percent(r[k]):k==='required'&&r.kind==='kit'?'-':['required','stock','transit','q'].includes(k)?value(r[k]):text(r[k]);
+   function wrapped(s,x,y,w,size=8){doc.setFontSize(size);const lines=doc.splitTextToSize(text(s),w);doc.text(lines,x,y);return lines.length*lineHeight;}
    function header(){
-     doc.setFillColor(12,159,230);doc.rect(0,0,297,3,'F');doc.setTextColor(0,113,167);doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text('sfera',margin,13);
-     doc.setTextColor(25,43,54);doc.setFontSize(15);doc.text('Natal 2026 | Alertas por loja',44,13);
-     doc.setFontSize(11);doc.text(text(meta.sup+' / '+meta.store+' - PDV '+meta.code),margin,22);
+     doc.setFillColor(12,159,230);doc.rect(0,0,297,3,'F');doc.setTextColor(0,113,167);doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text('sfera',margin,13);doc.setTextColor(25,43,54);doc.setFontSize(15);doc.text('Natal 2026 | Combos e kits por loja',44,13);doc.setFontSize(11);doc.text(text(meta.sup+' / '+meta.store+' - PDV '+meta.code),margin,22);
      doc.setFont('helvetica','normal');doc.setTextColor(74,92,105);let y=29;
-     for(const s of [meta.period+' | Estoque: '+meta.stockReference+' | Exportação do estoque: '+meta.stockExport,
-       'Recorte: '+meta.group+' | Canal: '+meta.channel+' | Prioridade: '+meta.priority+(meta.search?' | Busca: '+meta.search:''),
-       rows.length+' itens neste filtro. Sem saída medida não exclui venda avulsa; campos vazios = não informado.']){
-       y+=writeWrapped(s,margin,y,width,8)+1;
-     }
-     y+=1;doc.setFillColor(226,239,248);doc.rect(margin,y,width,11,'F');doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(25,43,54);
-     let x=margin;for(const [,label,w] of columns){doc.text(doc.splitTextToSize(label,w-3),x+1.5,y+4);x+=w;}
-     return y+11;
+     for(const t of [meta.period+' | Estoque: '+meta.stockReference+' | Exportação: '+meta.stockExport,'Recorte: '+meta.group+' | Canal: '+meta.channel+' | Prioridade: '+meta.priority+(meta.search?' | Busca: '+meta.search:''),combos.length+' combos e '+kits.length+' kits prontos neste filtro. Componentes de contexto mantidos; saldo ausente não é zero.'])y+=wrapped(t,margin,y,width,8)+1;
+     return y+2;
    }
+   const cells=r=>{doc.setFont('helvetica','normal');doc.setFontSize(8.2);return columns.map(([k,,w])=>doc.splitTextToSize(format(r,k),w-3));};
+   const rowHeight=r=>Math.max(9,...cells(r).map(lines=>lines.length*lineHeight+3));
+   function headHeight(g){doc.setFontSize(8);const details=g.kind==='kit'?['Saldo do estojo pronto; não exige montagem.']:['Montáveis agora: '+(num(g.cap)?value(g.cap):'não determinada')+' | Após trânsito (total potencial): '+(num(g.incoming)?value(g.incoming):'não determinado')+' | '+g.state,'Item limitante: '+g.limiting,...(g.cap===0||g.unknown?['Faltante: '+g.missing]:[]),...(g.unknown?['Saldo não informado: '+g.unknown]:[])];return {details,height:11+details.reduce((n,t)=>n+doc.splitTextToSize(text(t),width-4).length*lineHeight+1,0)+12};}
    let y=header();
-   if(!rows.length){doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text('Nenhum item corresponde aos filtros nesta loja.',margin,y+12);}
-   rows.forEach((row,index)=>{
-     doc.setFont('helvetica','normal');doc.setFontSize(7.5);
-     const cells=columns.map(([key,,w])=>doc.splitTextToSize(format(row,key),w-3));
-     const height=Math.max(8,...cells.map(a=>a.length*lineHeight+3));
-     if(y+height>bottom){doc.addPage();y=header();}
-     doc.setFont('helvetica','normal');doc.setFontSize(7.5);
-     if(index%2===0){doc.setFillColor(245,249,252);doc.rect(margin,y,width,height,'F');}
-     let x=margin;doc.setTextColor(25,43,54);
-     cells.forEach((lines,i)=>{doc.text(lines,x+1.5,y+3.5);x+=columns[i][2];});
-     y+=height;doc.setDrawColor(210,226,237);doc.line(margin,y,285,y);
-   });
-   const pages=doc.getNumberOfPages();for(let p=1;p<=pages;p++){
-     doc.setPage(p);doc.setDrawColor(183,209,224);doc.line(margin,196,285,196);doc.setFont('helvetica','normal');doc.setTextColor(85,106,120);doc.setFontSize(7);
-     doc.text('Medidas: apenas kits/combos completos. Componentes avulsos e excedentes estão fora da venda medida.',margin,201);
-     doc.text(text(meta.store)+' | '+p+' / '+pages,285,201,{align:'right'});
+   function groupHead(g,continued=false){
+     const {details}=headHeight(g);doc.setFillColor(...(g.kind==='kit'?[226,239,248]:g.cap===0?[255,231,233]:g.cap===null?[255,243,216]:[225,243,250]));doc.rect(margin,y,width,8,'F');doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(25,43,54);doc.text(text((g.kind==='kit'?'Kits prontos':g.id+' - '+g.name)+(continued?' (continuação)':'')),margin+2,y+5);y+=12;
+     doc.setFont('helvetica','normal');doc.setTextColor(55,75,89);for(const t of details)y+=wrapped(t,margin+2,y,width-4,8)+1;
+     doc.setFillColor(233,241,247);doc.rect(margin,y,width,11,'F');doc.setFont('helvetica','bold');doc.setFontSize(7.5);let x=margin;for(const [,label,w] of columns){doc.text(doc.splitTextToSize(label,w-3),x+1.5,y+4);x+=w;}y+=11;
    }
+   function drawBlock(g){
+     const total=headHeight(g).height+sumHeights(g.rows),available=bottom-headerHeight;
+     if(y+Math.min(total,headHeight(g).height+rowHeight(g.rows[0]))>bottom||total<=available&&y+total>bottom){doc.addPage();y=header();}
+     groupHead(g);g.rows.forEach((r,i)=>{const h=rowHeight(r);if(y+h>bottom){doc.addPage();y=header();groupHead(g,true);}const lines=cells(r);if(i%2===0){doc.setFillColor(246,249,252);doc.rect(margin,y,width,h,'F');}doc.setFont('helvetica','normal');doc.setFontSize(8.2);doc.setTextColor(25,43,54);let x=margin;lines.forEach((a,j)=>{doc.text(a,x+1.5,y+3.6);x+=columns[j][2];});y+=h;doc.setDrawColor(210,226,237);doc.line(margin,y,285,y);});y+=7;
+   }
+   const sumHeights=rs=>rs.reduce((n,r)=>n+rowHeight(r),0),headerHeight=y;
+   for(const g of combos)drawBlock(g);
+   if(kits.length)drawBlock({kind:'kit',rows:kits});
+   if(!rows.length){doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text('Nenhum combo ou kit corresponde aos filtros nesta loja.',margin,y+10);}
+   const pages=doc.getNumberOfPages();for(let p=1;p<=pages;p++){doc.setPage(p);doc.setDrawColor(183,209,224);doc.line(margin,196,285,196);doc.setFont('helvetica','normal');doc.setTextColor(85,106,120);doc.setFontSize(7);doc.text('Após trânsito é potencial. Capacidades de combos com itens compartilhados não devem ser somadas.',margin,201);doc.text(text(meta.store)+' | '+p+' / '+pages,285,201,{align:'right'});}
    return new Uint8Array(doc.output('arraybuffer'));
  }
  const crcTable=Uint32Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0;});
@@ -3653,6 +3712,12 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
  });
  common.combo='Código e nome de todos os combos mapeados que contêm este SKU. Kit pronto identifica o estojo vendido pelo próprio SKU. Esta coluna indica a composição prevista, não confirma que a oferta foi aplicada na venda.';
  sections['Alertas de estoque por loja']+=' A coluna Combo / kit fica logo após a descrição. Selecione a supervisora neste bloco para aplicar o filtro em toda a aba e liberar PDF por loja ou ZIP com os PDFs separados. Os arquivos seguem período, recorte, canal, busca, prioridade e ordenação, incluindo todas as linhas filtradas e lojas sem itens.';
+ sections['Alertas de estoque por loja']='Cada bloco reúne um combo e todos os seus componentes na mesma loja. Montáveis agora = menor saldo dividido pela quantidade exigida de cada componente, arredondado para baixo. Após trânsito usa saldo + chegadas, mantendo os saldos atuais; é potencial. O item limitante restringe a quantidade, e faltante indica o necessário para viabilizar um combo. Saldo ausente impede determinar capacidade. O filtro escolhe blocos: componentes fora do filtro individual aparecem como Contexto. Kits prontos têm seção própria. Excel e PDFs seguem os mesmos blocos, com todos os componentes; não some capacidades repetidas nas linhas nem ofertas que compartilhem itens.';
+ common.required='Quantidade de unidades deste SKU necessária para montar um combo. Uma embalagem comercial 2x90g conta como uma unidade do SKU, não duas peças avulsas.';
+ common.condition='Disponível: saldo suficiente para um combo. Item limitante: menor quantidade de conjuntos possível entre os componentes. Falta para 1 combo: saldo menor que a quantidade exigida. Saldo não informado: capacidade não determinada.';
+ common.role='Alerta do filtro: componente que selecionou o bloco pela busca/prioridade. Contexto: acompanha os demais itens para mostrar a composição completa, mesmo fora do filtro individual.';
+ common.cap='Combos montáveis com o saldo disponível: mínimo de saldo ÷ quantidade exigida por componente em cada loja. Estoque de um componente isolado não é quantidade de combos. Qualquer saldo ausente impede determinar o valor.';
+ common.incoming='Total potencial de combos depois das chegadas: mínimo de (saldo + trânsito) ÷ quantidade exigida. Não é disponibilidade atual nem quantidade adicional; depende da chegada e manutenção dos saldos. Valores ausentes impedem o cálculo.';
  const bubble=document.createElement('div');bubble.id='nxHelpBubble';bubble.className='nx-help-bubble';bubble.setAttribute('role','tooltip');bubble.hidden=true;view.appendChild(bubble);
  let owner=null,pinned=false;
  function close(){if(owner){owner.setAttribute('aria-expanded','false');owner.removeAttribute('aria-describedby');}owner=null;pinned=false;bubble.hidden=true;}
