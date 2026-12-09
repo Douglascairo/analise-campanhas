@@ -549,6 +549,20 @@ html.dl-ok .xbtn{display:inline-flex}
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* ACTION_LAYOUT_START */
 /* Controle de ações — navegação e calendário, sem alterar os dados. */
 body{margin:0;--nav-width:248px}
@@ -714,6 +728,15 @@ main.wrap{padding-top:24px}
 #cfMatrix td{text-align:center;min-width:85px;padding:4px}#cfMatrix td button{border:0;background:transparent;color:inherit;font-size:13px;width:100%;padding:9px}#cfMatrix small{display:block;font-size:10px;opacity:.9;margin-top:5px}#cfMatrix th:first-child{left:0;z-index:3}
 .cf-chart{min-width:0;margin-bottom:20px;overflow:auto}.cf-chart svg{display:block;width:100%;min-width:680px}.cf-chart svg text{fill:var(--muted);font:12px sans-serif}.cf-traffic{fill:var(--blue);opacity:.18}.cf-line{fill:none;stroke:var(--blue);stroke-width:3}.cf-dot{fill:var(--blue);stroke:var(--surface);stroke-width:2}.cf-goal{stroke:var(--cf-mid);stroke-width:1;stroke-dasharray:6 5}.cf-grid{stroke:var(--line);stroke-width:1}.cf-method{font-size:13px;color:var(--muted);line-height:1.8}.cf-panel>summary{font-weight:600;cursor:pointer}
 @media(max-width:900px){.cf-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-priorities{grid-template-columns:1fr}.cf-panel{padding:18px}.cf-heading{flex-wrap:wrap}.cf-fields label{min-width:135px}}@media(max-width:520px){.cf-kpis{grid-template-columns:1fr}.cf-kpis strong{font-size:29px}.cf-fields label{width:100%;min-width:0;flex-basis:100%}.cf-fields input{width:100%}}
+
+#view-flow-audit{padding-bottom:30px}
+#view-flow-audit label{display:grid;gap:7px;font-size:13px;color:var(--muted);font-weight:600}
+#view-flow-audit select,#view-flow-audit input{min-height:42px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:9px;color:var(--fg);background:var(--surface);font:400 14px var(--fontB);max-width:100%}
+#view-flow-audit button{padding:9px 12px;border:1px solid var(--line-strong);border-radius:8px;color:var(--blue-ink);background:var(--surface);font:600 13px var(--fontB);cursor:pointer}
+#view-flow-audit button:hover{border-color:var(--blue)}#view-flow-audit button:focus-visible,#view-flow-audit select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#view-flow-audit h3{font:600 23px var(--fontD);letter-spacing:-.02em;margin:0 0 16px}.fa-shortcut{margin-top:14px}
+.fa-bridge{display:grid;grid-template-columns:1fr 24px 1.2fr 24px 1fr;align-items:center;gap:12px;margin:23px 0}.fa-bridge article{padding:20px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:12px}.fa-bridge article:last-child{background:var(--blue-soft);border-color:var(--blue)}.fa-bridge small{font-size:12px;line-height:1.6;color:var(--muted)}.fa-bridge strong{font:600 23px var(--fontD);overflow-wrap:anywhere}.fa-bridge b{font-size:16px;color:var(--blue-ink)}.fa-arrow{font-size:25px;color:var(--muted);text-align:center}
+@media(max-width:1000px){.fa-bridge{grid-template-columns:1fr}.fa-arrow{transform:rotate(90deg)}.fa-bridge article{min-height:0;padding:18px}}
 
 /* FLOW_CSS_END */
 
@@ -2933,6 +2956,20 @@ renderOUI(); renderRouge();
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* ACTION_UI_START */
 /* Progressive enhancement: keeps existing calculations and export handlers. */
 (function refineActionDashboard(){
@@ -3969,6 +4006,7 @@ const FLOW_DATA={"schema":1,"goals":[0.45,0.55],"snapshots":[{"date":"2026-12-03
  }
  const core={valid,ratio,issue,usable,needed,status,aggregate,select,detailRows,drops,analyze};if(typeof module!=='undefined'&&module.exports)module.exports=core;
  if(typeof document==='undefined'||typeof FLOW_DATA==='undefined'||!document.body?.prepend||!document.getElementById('actionSidebar'))return;
+ window.CounterFlowCore=core;
  const D=FLOW_DATA,q=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const integer=n=>valid(n)?n.toLocaleString('pt-BR',{maximumFractionDigits:0}):'—',percent=n=>valid(n)?(n*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—',money=n=>valid(n)?n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—',date=d=>d.split('-').reverse().join('/'),points=n=>valid(n)?(n>0?'+':'')+(n*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+' p.p.':'—';
  const snapshot=()=>D.snapshots.find(s=>s.date===reference);let reference=D.snapshots.at(-1).date;
@@ -4058,6 +4096,92 @@ const FLOW_DATA={"schema":1,"goals":[0.45,0.55],"snapshots":[{"date":"2026-12-03
    try{const file=sheetFile({base:'Contador_fluxo_'+reference+'_'+filters.period+'_'+(filters.sup||'Rede')+'_'+(filters.store||'Todas'),periodo:date(reference),sheets:[spec,{name:'Premissas',head:['Campo','Informação'],rows:[['Fonte',snapshot().file],['Aba',snapshot().periods[filters.period].sheet],['Referência',date(reference)],['Supervisora',filters.sup||'Todas'],['Loja',snapshot().stores.find(s=>s.code===filters.store)?.name||'Todas'],['Hora',filters.hour||'Todas'],['Metas','≥45% e ≥55%; cenários alternativos'],['Volume mínimo',minimum],['Queda mínima p.p.',dropPoints],['Conversão','Soma das vendas / soma dos visitantes apenas em faixas válidas; nunca média de percentuais'],['Dados a conferir','Visitantes ausentes, vendas sem fluxo, negativos, taxa >100% e vendas não confirmadas ficam fora da base operacional'],['Oportunidade','Arredondamento para cima de visitantes x meta - vendas, limitado a zero. R$ usa TKM da faixa ou da loja; estimativa, não previsão'],['Quedas','Dia da referência vs acumulado do mês menos o próprio dia, na mesma loja e hora'],['Acumulados','Nunca somados entre arquivos; apenas fotografias por referência']] }]});await(await claude.use('downloads')).save(file);q('cfExportStatus').textContent='Excel exportado com todos os resultados filtrados e as premissas.';}catch(error){q('cfExportStatus').textContent='Não foi possível exportar: '+error.message;}
  });
  options();if(location.hash==='#fluxo')activate();
+})();
+
+/* Reconcile the source conversion and the analyzed base without changing either. */
+(function flowAuditModule(){
+ 'use strict';
+ const C=typeof module!=='undefined'&&module.exports?require('./flow.js'):window.CounterFlowCore;
+ if(!C)return;
+ const sum=a=>a.reduce((n,x)=>n+(C.valid(x)?x:0),0);
+ function reconcile(snapshot,filters={}){
+   const selection=C.select(snapshot,filters),all=selection.rows,good=all.filter(C.usable),bad=all.filter(r=>C.issue(r));
+   const sales=sum(all.map(r=>r.sales)),visitors=sum(all.map(r=>r.visitors)),validSales=sum(good.map(r=>r.sales)),validVisitors=sum(good.map(r=>r.visitors));
+   const sourceRate=C.ratio(sales,visitors),validRate=C.ratio(validSales,validVisitors),difference=C.valid(sourceRate)&&C.valid(validRate)?sourceRate-validRate:null;
+   const excludedSales=sales-validSales,excludedVisitors=visitors-validVisitors;
+   const effect=(x,y)=>C.valid(validRate)&&visitors>0?(x-validRate*y)/visitors:null;
+   const stores=selection.stores.map(s=>{
+     const rows=all.filter(r=>r.code===s.code),removed=rows.filter(r=>C.issue(r)),kept=rows.filter(C.usable),source=selection.period.storeTotals[s.code];
+     const sourceSales=sum(rows.map(r=>r.sales)),sourceVisitors=sum(rows.map(r=>r.visitors));
+     const removedSales=sum(removed.map(r=>r.sales)),removedVisitors=sum(removed.map(r=>r.visitors)),contribution=effect(removedSales,removedVisitors);
+     return {...s,sourceSales,sourceVisitors:rows.some(r=>C.valid(r.visitors))?sourceVisitors:null,sourceRate:filters.hour?C.ratio(sourceSales,sourceVisitors):source?.sourceRate??C.ratio(sourceSales,sourceVisitors),validSales:sum(kept.map(r=>r.sales)),validVisitors:sum(kept.map(r=>r.visitors)),validRate:C.ratio(sum(kept.map(r=>r.sales)),sum(kept.map(r=>r.visitors))),removedSales,removedVisitors,missingVisitors:removed.filter(r=>!C.valid(r.visitors)).length,issueHours:removed.length,contribution,share:C.valid(difference)&&Math.abs(difference)>1e-12?contribution/difference:null,reasons:[...new Set(removed.map(C.issue))].join(' · '),hours:removed.map(r=>r.hour).join(', ')};
+   }).filter(s=>s.issueHours).sort((a,b)=>(b.contribution??-Infinity)-(a.contribution??-Infinity)||b.removedSales-a.removedSales);
+   const reasons=[...new Set(bad.map(C.issue))].map(reason=>{const rs=bad.filter(r=>C.issue(r)===reason),removedSales=sum(rs.map(r=>r.sales)),removedVisitors=sum(rs.map(r=>r.visitors));return {reason,hours:rs.length,stores:new Set(rs.map(r=>r.code)).size,removedSales,removedVisitors,missingVisitors:rs.filter(r=>!C.valid(r.visitors)).length,contribution:effect(removedSales,removedVisitors)};}).sort((a,b)=>(b.contribution??-Infinity)-(a.contribution??-Infinity));
+   const storeMap=new Map(selection.stores.map(s=>[s.code,s]));
+   const detail=bad.map(r=>({...r,sup:storeMap.get(r.code).sup,store:storeMap.get(r.code).name,reason:C.issue(r),removedSales:C.valid(r.sales)?r.sales:null,removedVisitors:C.valid(r.visitors)?r.visitors:null,contribution:effect(r.sales||0,r.visitors||0)})).sort((a,b)=>(b.contribution??-Infinity)-(a.contribution??-Infinity));
+   return {sales,visitors,validSales,validVisitors,sourceRate,validRate,difference,excludedSales,excludedVisitors,issueHours:bad.length,affectedStores:stores.length,missingVisitorHours:bad.filter(r=>!C.valid(r.visitors)).length,stores,reasons,detail};
+ }
+ if(typeof module!=='undefined'&&module.exports){module.exports={reconcile};return;}
+ if(typeof FLOW_DATA==='undefined'||!document.getElementById('cfNav'))return;
+ const D=FLOW_DATA,q=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const integer=n=>C.valid(n)?n.toLocaleString('pt-BR',{maximumFractionDigits:0}):'—',percent=n=>C.valid(n)?(n*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%':'—',pp=n=>C.valid(n)?(n*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' p.p.':'—',date=d=>d.split('-').reverse().join('/');
+ let reference=D.snapshots.at(-1).date,active=false,latest;const f={period:'month',sup:'',store:'',hour:''},sorts={},exportSpecs=new Map();
+ const snapshot=()=>D.snapshots.find(s=>s.date===reference);
+ const view=document.createElement('section');view.id='view-flow-audit';view.className='cf';view.hidden=true;
+ const block=(id,title,note)=>'<section class="cf-panel"><div class="cf-heading"><div><h3>'+title+'</h3><p>'+note+'</p></div><button type="button" data-fa-export="'+id+'">Exportar Excel</button></div><div class="cf-scroll"><table id="'+id+'"><thead></thead><tbody></tbody></table></div></section>';
+ view.innerHTML='<section class="cf-panel"><div class="cf-heading"><div><p class="cf-eyebrow">Entenda os números</p><h3>Por que a conversão muda?</h3><p>Reconciliação da taxa da planilha com a base analisável. As vendas da fonte continuam intactas; o relatório explica quais faixas foram separadas da medição de conversão.</p></div><button type="button" data-fa-export="all">Baixar diagnóstico completo · Excel</button></div><div class="cf-fields"><label>Referência<select id="faReference" aria-label="Referência do diagnóstico"></select></label><label>Período<select id="faPeriod" aria-label="Período do diagnóstico"><option value="month">Acumulado do mês</option><option value="day">Dia da referência</option></select></label><label>Supervisora<select id="faSup" aria-label="Supervisora do diagnóstico"><option value="">Todas</option></select></label><label>Loja<select id="faStore" aria-label="Loja do diagnóstico"></select></label><label>Horário<select id="faHour" aria-label="Horário do diagnóstico"></select></label><button type="button" id="faReset">Visão da rede</button></div><p id="faSource" class="cf-note"></p></section><div id="faKpis" class="cf-kpis"></div><section class="cf-panel"><h3>A conta, do início ao fim</h3><div id="faBridge" class="fa-bridge"></div><p id="faExplanation" class="cf-note"></p></section>'+block('faReasons','Quais problemas explicam a diferença?','Cada faixa é classificada uma única vez. O impacto em pontos percentuais de cada motivo soma a diferença total, antes do arredondamento.')+block('faStores','Lojas que explicam a diferença','Ordenadas pelo impacto na diferença do recorte. Clique em uma loja para ver apenas seus horários. Visitantes não informados não são tratados como zero pessoas.')+block('faHours','Horários que precisam de conferência','Detalhe das faixas retiradas, com os valores originais e a linha correspondente no Excel. O critério de volume mínimo dos alertas de desempenho não exclui linhas deste diagnóstico.')+'<details class="cf-panel"><summary>Como interpretar o impacto por loja</summary><div class="cf-method"><p><b>Taxa da planilha:</b> vendas conhecidas divididas pelos visitantes conhecidos no recorte. Células de visitantes em branco não entram na soma original, embora as vendas da mesma faixa possam entrar. Isso pode elevar a taxa consolidada sem comprovar melhor conversão.</p><p><b>Base analisável:</b> somente faixas com visitantes positivos, vendas conhecidas e vendas até o número de visitantes. Ausência, negativos, vendas sem fluxo e conversões acima de 100% ficam separados para conferência. Não estimamos quantas pessoas faltam no contador.</p><p><b>Impacto em p.p.:</b> para cada loja, (vendas retiradas − taxa analisável do recorte × visitantes informados retirados) ÷ visitantes da base original × 100. Essa decomposição usa uma referência fixa e soma exatamente a diferença entre as taxas; pode haver contribuições negativas. Não é uma nova taxa de conversão da loja nem uma medida de venda perdida.</p><p><b>Filtros:</b> todos os totais, percentuais e impactos são recalculados dentro do período, supervisora, loja e hora escolhidos. Sem visitantes suficientes para calcular as duas taxas, o impacto fica em branco. Os percentuais de participação na diferença não são somáveis quando se comparam recortes diferentes.</p><p><b>O que conferir:</b> integração do contador, registro de visitantes e alinhamento dos horários de vendas e fluxo. A planilha, isoladamente, não identifica a causa técnica. Corrigir o dado de origem permite voltar a comparar as lojas numa base consistente.</p></div></details><p id="faStatus" role="status"></p>';
+ const main=document.querySelector('main.wrap');main.insertBefore(view,main.querySelector('footer'));
+ const nav=document.createElement('button');nav.type='button';nav.id='faNav';nav.textContent='Diagnóstico de conversão';document.querySelector('.cm-nav-group nav').appendChild(nav);
+ const shortcut=document.createElement('button');shortcut.type='button';shortcut.className='fa-shortcut';shortcut.textContent='Entender a diferença de conversão';q('cfSource').parentElement.appendChild(shortcut);
+ function options(){
+   const stores=snapshot().stores.filter(s=>!f.sup||s.sup===f.sup);if(f.store&&!stores.some(s=>s.code===f.store))f.store='';
+   q('faStore').innerHTML='<option value="">Todas</option>'+stores.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')).map(s=>'<option value="'+s.code+'">'+esc(s.name)+'</option>').join('');q('faStore').value=f.store;
+   const hours=[...new Set(snapshot().periods[f.period].rows.map(r=>r.hour))].sort();if(f.hour&&!hours.includes(f.hour))f.hour='';q('faHour').innerHTML='<option value="">Todos</option>'+hours.map(h=>'<option>'+h+'</option>').join('');q('faHour').value=f.hour;
+ }
+ const col=(k,n,type)=>({k,n,type});
+ function table(id,columns,rows,key){
+   const state=sorts[id]||{key,desc:true},ordered=rows.slice().sort((a,b)=>{const x=a[state.key],y=b[state.key];if(x==null)return y==null?0:1;if(y==null)return -1;return (typeof x==='number'?x-y:String(x).localeCompare(String(y),'pt-BR'))*(state.desc?-1:1);});
+   q(id).querySelector('thead').innerHTML='<tr>'+columns.map(c=>'<th><button type="button" data-fa-table="'+id+'" data-fa-sort="'+c.k+'">'+esc(c.n)+(state.key===c.k?(state.desc?' ▾':' ▴'):'')+'</button></th>').join('')+'</tr>';
+   q(id).querySelector('tbody').innerHTML=ordered.length?ordered.map(r=>'<tr>'+columns.map(c=>'<td class="'+(c.type?'cf-number':'')+'">'+(c.html?c.html(r):c.type==='int'?integer(r[c.k]):c.type==='pct'?percent(r[c.k]):c.type==='pp'?pp(r[c.k]):esc(r[c.k]??'—'))+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+columns.length+'">Nenhuma inconsistência neste recorte.</td></tr>';
+   exportSpecs.set(id,{name:({faStores:'Lojas e impactos',faReasons:'Motivos',faHours:'Horarios'})[id]||id,head:columns.map(c=>c.n),rows:ordered.map(r=>columns.map(c=>c.type==='pp'&&C.valid(r[c.k])?r[c.k]*100:r[c.k]??null)),pct:columns.flatMap((c,i)=>c.type==='pct'?[i]:[]),widths:columns.map(c=>['name','store','reason','reasons','hours'].includes(c.k)?38:22)});
+ }
+ function render(){
+   const s=snapshot(),R=latest=reconcile(s,f),scope=f.period==='day'?date(reference):'01/'+date(reference).slice(3)+' a '+date(reference);
+   q('faSource').textContent=scope+' · '+(f.sup||'Rede')+' · '+(s.stores.find(x=>x.code===f.store)?.name||'todas as lojas')+' · '+(f.hour||'todos os horários')+' · '+s.periods[f.period].sheet+' · '+s.file;
+   const card=(label,value,note)=>'<article><span>'+label+'</span><strong>'+value+'</strong><small>'+note+'</small></article>';
+   q('faKpis').innerHTML=card('Taxa da base original',percent(R.sourceRate),integer(R.sales)+' vendas ÷ '+integer(R.visitors)+' visitantes informados')+card('Conversão analisável',percent(R.validRate),integer(R.validSales)+' vendas ÷ '+integer(R.validVisitors)+' visitantes válidos')+card('Diferença explicada',pp(R.difference),integer(R.affectedStores)+' lojas · '+integer(R.issueHours)+' faixas inconsistentes')+card('Vendas nas faixas retiradas',integer(R.excludedSales),'Continuam na fonte; são separadas apenas desta medição de conversão')+card('Visitantes informados retirados',integer(R.excludedVisitors),'Somente valores registrados; visitantes ausentes não são estimados')+card('Faixas sem visitantes informados',integer(R.missingVisitorHours),'Quantidade de faixas, não quantidade de pessoas');
+   const originalVisitors=R.visitors===0&&R.missingVisitorHours?'não informado':integer(R.visitors);
+   q('faBridge').innerHTML='<article><small>1 · Base da planilha</small><strong>'+integer(R.sales)+' ÷ '+originalVisitors+'</strong><b>'+percent(R.sourceRate)+'</b></article><div class="fa-arrow">→</div><article><small>2 · Separar as faixas inconsistentes</small><strong>− '+integer(R.excludedSales)+' vendas</strong><b>− '+integer(R.excludedVisitors)+' visitantes registrados</b><small>'+integer(R.missingVisitorHours)+' faixas têm visitantes ausentes</small></article><div class="fa-arrow">→</div><article><small>3 · Base analisável</small><strong>'+integer(R.validSales)+' ÷ '+integer(R.validVisitors)+'</strong><b>'+percent(R.validRate)+'</b></article>';
+   q('faExplanation').textContent=C.valid(R.difference)?'A diferença é de '+pp(R.difference)+'. Isso é uma mudança da base de cálculo, não uma perda de vendas ou uma correção do total faturado. A taxa original permanece disponível no contador de fluxo.':'Não há base suficiente para calcular as duas taxas neste recorte. As faixas continuam detalhadas abaixo para conferência; visitantes em branco permanecem desconhecidos.';
+   table('faReasons',[col('reason','Motivo'),col('stores','Lojas','int'),col('hours','Faixas','int'),col('removedSales','Vendas retiradas','int'),col('removedVisitors','Visitantes informados retirados','int'),col('missingVisitors','Faixas com visitantes ausentes','int'),col('contribution','Impacto na diferença · p.p.','pp')],R.reasons,'contribution');
+   table('faStores',[col('sup','Supervisora'),{...col('name','Loja'),html:r=>'<button type="button" data-fa-store="'+r.code+'">'+esc(r.name)+'</button>'},col('removedSales','Vendas retiradas','int'),col('removedVisitors','Visitantes informados retirados','int'),col('contribution','Impacto na diferença · p.p.','pp'),col('share','Participação na diferença','pct'),col('issueHours','Faixas retiradas','int'),col('missingVisitors','Faixas com visitantes ausentes','int'),col('reasons','Motivos'),col('code','PDV'),col('sourceSales','Vendas da loja · fonte','int'),col('sourceVisitors','Visitantes da loja · informados','int'),col('sourceRate','Taxa da loja · fonte','pct'),col('validSales','Vendas na base válida','int'),col('validVisitors','Visitantes na base válida','int'),col('validRate','Taxa da loja · base válida','pct'),col('hours','Horários')],R.stores,'contribution');
+   table('faHours',[col('sup','Supervisora'),col('store','Loja'),col('code','PDV'),col('hour','Hora'),col('reason','Motivo'),col('sourceSales','Vendas originais','int'),col('visitors','Visitantes originais','int'),col('sourceRate','Taxa na fonte','pct'),col('removedSales','Vendas retiradas','int'),col('removedVisitors','Visitantes informados retirados','int'),col('contribution','Impacto na diferença · p.p.','pp'),col('row','Linha Excel','int')],R.detail,'contribution');
+   exportSpecs.set('faSummary',{name:'Conta da diferenca',head:['Etapa','Vendas','Visitantes informados','Conversão','Diferença em p.p.'],rows:[['Base da planilha',R.sales,R.visitors,R.sourceRate,null],['Faixas retiradas',R.excludedSales,R.excludedVisitors,null,null],['Base analisável',R.validSales,R.validVisitors,R.validRate,null],['Diferença',null,null,null,C.valid(R.difference)?R.difference*100:null]],pct:[3],widths:[32,22,24,22,24]});
+ }
+ function activate(){
+   active=true;document.querySelectorAll('main.wrap > [id^="view-"]').forEach(el=>el.hidden=el!==view);q('actionDateFilter').hidden=true;q('noteMain').hidden=true;document.body.classList.remove('natal-active');
+   document.querySelectorAll('#tabs .tab,#cmNavStores,#cfNav,#natalNav').forEach(b=>{b.classList.remove('on');b.removeAttribute('aria-current');});nav.classList.add('on');nav.setAttribute('aria-current','page');
+   q('actionHeading').textContent='Diagnóstico de conversão';q('actionTrail').textContent='Análise comercial / Diagnóstico de conversão';q('actionSubheading').textContent='Taxa da planilha × base analisável · lojas e horários a conferir';q('actionUpdated').textContent=date(reference);document.querySelector('.action-context .eyebrow').firstChild.textContent='Gestão / ';history.replaceState(null,'','#fluxo-diagnostico');render();
+   if(matchMedia('(max-width:900px)').matches&&!document.body.classList.contains('nav-collapsed'))q('actionNavToggle').click();
+ }
+ nav.addEventListener('click',activate);
+ shortcut.addEventListener('click',()=>{reference=q('cfReference').value;Object.assign(f,{period:q('cfPeriod').value,sup:q('cfSup').value,store:q('cfStore').value,hour:q('cfHour').value});q('faReference').value=reference;q('faPeriod').value=f.period;q('faSup').value=f.sup;options();activate();q('view-flow-audit').scrollIntoView({behavior:'smooth'});});
+ function deactivate(){active=false;view.hidden=true;nav.classList.remove('on');nav.removeAttribute('aria-current');}
+ for(const id of ['cmNavStores','cfNav','natalNav'])q(id)?.addEventListener('click',()=>{deactivate();if(location.hash==='#fluxo-diagnostico')history.replaceState(null,'',id==='cfNav'?'#fluxo':id==='natalNav'?'#natal':'#comercial');if(id==='natalNav')document.querySelector('.action-context .eyebrow').firstChild.textContent='Ações / ';});
+ q('tabs').addEventListener('click',e=>{if(e.target.closest('.tab')){deactivate();if(location.hash==='#fluxo-diagnostico')history.replaceState(null,'',location.pathname+location.search);}});
+ q('faReference').innerHTML=D.snapshots.slice().reverse().map(s=>'<option value="'+s.date+'">'+date(s.date)+'</option>').join('');q('faReference').value=reference;
+ q('faSup').innerHTML+=[...new Set(snapshot().stores.map(s=>s.sup))].sort().map(s=>'<option>'+esc(s)+'</option>').join('');
+ for(const id of ['faReference','faPeriod','faSup','faStore','faHour'])q(id).addEventListener('change',e=>{if(id==='faReference')reference=e.target.value;else f[{faPeriod:'period',faSup:'sup',faStore:'store',faHour:'hour'}[id]]=e.target.value;if(id==='faSup')f.store='';options();if(active)q('actionUpdated').textContent=date(reference);render();});
+ q('faReset').addEventListener('click',()=>{Object.assign(f,{period:'month',sup:'',store:'',hour:''});q('faPeriod').value='month';q('faSup').value='';options();render();});
+ view.addEventListener('click',async e=>{
+   const sorter=e.target.closest('[data-fa-sort]');if(sorter){e.stopPropagation();const id=sorter.dataset.faTable,key=sorter.dataset.faSort;sorts[id]={key,desc:sorts[id]?.key===key?!sorts[id].desc:true};render();return;}
+   const store=e.target.closest('[data-fa-store]');if(store){f.store=store.dataset.faStore;f.sup=snapshot().stores.find(s=>s.code===f.store).sup;q('faSup').value=f.sup;options();render();q('view-flow-audit').scrollIntoView({behavior:'smooth'});return;}
+   const button=e.target.closest('[data-fa-export]');if(!button)return;
+   const key=button.dataset.faExport,sheets=key==='all'?['faSummary','faStores','faReasons','faHours'].map(k=>exportSpecs.get(k)):[exportSpecs.get(key)];
+   const premises={name:'Premissas',head:['Campo','Informação'],rows:[['Fonte',snapshot().file],['Aba',snapshot().periods[f.period].sheet],['Referência',date(reference)],['Supervisora',f.sup||'Rede'],['Loja',snapshot().stores.find(s=>s.code===f.store)?.name||'Todas'],['Hora',f.hour||'Todas'],['Taxa original','Vendas conhecidas / visitantes conhecidos, reproduzindo as somas usadas na fonte'],['Taxa analisável','Faixas com visitantes positivos e vendas de zero até o número de visitantes'],['Ausência','Visitantes ausentes permanecem em branco; não representam zero pessoas'],['Impacto p.p.','100 x (vendas retiradas - taxa analisável x visitantes informados retirados) / visitantes da base original. Os impactos somam a diferença no mesmo recorte.'],['Interpretação','Vendas continuam no faturamento; o diagnóstico não corrige ou estima visitantes'],['Detalhe','Linha Excel identifica a célula da mesma aba do arquivo fonte']],widths:[25,95]};
+   try{const file=sheetFile({base:'Diagnostico_conversao_'+reference+'_'+f.period+'_'+(f.sup||'Rede')+'_'+(f.store||'Todas'),periodo:date(reference),sheets:[...sheets,premises]});await(await claude.use('downloads')).save(file);q('faStatus').textContent='Diagnóstico exportado com todas as lojas, horários e premissas do recorte.';}catch(error){q('faStatus').textContent='Não foi possível exportar: '+error.message;}
+ });
+ options();if(location.hash==='#fluxo-diagnostico')activate();
 })();
 
 /* FLOW_JS_END */
