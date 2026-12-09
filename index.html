@@ -598,6 +598,13 @@ html.dl-ok .xbtn{display:inline-flex}
 
 
 
+
+
+
+
+
+
+
 /* ACTION_LAYOUT_START */
 /* Controle de ações — navegação e calendário, sem alterar os dados. */
 body{margin:0;--nav-width:248px}
@@ -3049,6 +3056,13 @@ renderOUI(); renderRouge();
 
 
 
+
+
+
+
+
+
+
 /* ACTION_UI_START */
 /* Progressive enhancement: keeps existing calculations and export handlers. */
 (function refineActionDashboard(){
@@ -4216,7 +4230,7 @@ const FLOW_DATA={"schema":2,"sourceMode":"direct","flowBasis":"Grupos visitantes
  const D=FLOW_DATA,q=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const integer=n=>C.valid(n)?n.toLocaleString('pt-BR',{maximumFractionDigits:0}):'—',percent=n=>C.valid(n)?(n*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%':'—',pp=n=>C.valid(n)?(n*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' p.p.':'—',date=d=>d.split('-').reverse().join('/');
  let reference=D.snapshots.at(-1).date,active=false,latest,pdfBusy=false;const f={period:'month',sup:'',store:'',hour:''},sorts={},exportSpecs=new Map();
- const snapshot=()=>D.snapshots.find(s=>s.date===reference);
+ const snapshot=()=>{const base=D.snapshots.find(s=>s.date===reference),cut=(D.partials||[]).find(x=>x.date===reference&&x.period.cutoff===q('cfCut')?.value);return f.period==='day'&&cut?{...base,periods:{...base.periods,day:cut.period}}:base;};
  const view=document.createElement('section');view.id='view-flow-audit';view.className='cf';view.hidden=true;
  const block=(id,title,note)=>'<section class="cf-panel"><div class="cf-heading"><div><h3>'+title+'</h3><p>'+note+'</p></div><button type="button" data-fa-export="'+id+'">Exportar Excel</button></div><div class="cf-scroll"><table id="'+id+'"><thead></thead><tbody></tbody></table></div></section>';
  view.innerHTML='<section class="cf-panel"><div class="cf-heading"><div><p class="cf-eyebrow">Entenda os números</p><h3>Por que a conversão muda?</h3><p>Reconciliação da razão bruta dos portais com a base analisável. As vendas da fonte continuam intactas; o relatório explica quais faixas foram separadas da medição de conversão.</p></div><button type="button" data-fa-export="all">Baixar diagnóstico completo · Excel</button></div><div class="cf-fields"><label>Referência<select id="faReference" aria-label="Referência do diagnóstico"></select></label><label>Período<select id="faPeriod" aria-label="Período do diagnóstico"><option value="month">Acumulado do mês</option><option value="day">Dia da referência</option></select></label><label>Supervisora<select id="faSup" aria-label="Supervisora do diagnóstico"><option value="">Todas</option></select></label><label>Loja<select id="faStore" aria-label="Loja do diagnóstico"></select></label><label>Horário<select id="faHour" aria-label="Horário do diagnóstico"></select></label><button type="button" id="faReset">Visão da rede</button></div><p id="faSource" class="cf-note"></p></section><div id="faKpis" class="cf-kpis"></div><section class="cf-panel"><h3>A conta, do início ao fim</h3><div id="faBridge" class="fa-bridge"></div><p id="faExplanation" class="cf-note"></p></section>'+block('faReasons','Quais problemas explicam a diferença?','Cada faixa é classificada uma única vez. O impacto em pontos percentuais de cada motivo soma a diferença total, antes do arredondamento.')+block('faStores','Lojas que explicam a diferença','Ordenadas pelo impacto na diferença do recorte. Clique em uma loja para ver apenas seus horários. Visitantes não informados não são tratados como zero pessoas.')+block('faHours','Horários que precisam de conferência','Detalhe das faixas retiradas, com os valores originais e a linha correspondente no CSV. O critério de volume mínimo dos alertas de desempenho não exclui linhas deste diagnóstico.')+'<details class="cf-panel"><summary>Como interpretar o impacto por loja</summary><div class="cf-method"><p><b>Taxa da planilha:</b> vendas conhecidas divididas pelos visitantes conhecidos no recorte. Células de visitantes em branco não entram na soma original, embora as vendas da mesma faixa possam entrar. Isso pode elevar a taxa consolidada sem comprovar melhor conversão.</p><p><b>Base analisável:</b> somente faixas com visitantes positivos, vendas conhecidas e vendas até o número de visitantes. Ausência, negativos, vendas sem fluxo e conversões acima de 100% ficam separados para conferência. Não estimamos quantas pessoas faltam no contador.</p><p><b>Impacto em p.p.:</b> para cada loja, (vendas retiradas − taxa analisável do recorte × visitantes informados retirados) ÷ visitantes da base original × 100. Essa decomposição usa uma referência fixa e soma exatamente a diferença entre as taxas; pode haver contribuições negativas. Não é uma nova taxa de conversão da loja nem uma medida de venda perdida.</p><p><b>Filtros:</b> todos os totais, percentuais e impactos são recalculados dentro do período, supervisora, loja e hora escolhidos. Sem visitantes suficientes para calcular as duas taxas, o impacto fica em branco. Os percentuais de participação na diferença não são somáveis quando se comparam recortes diferentes.</p><p><b>O que conferir:</b> integração do contador, registro de visitantes e alinhamento dos horários de vendas e fluxo. A planilha, isoladamente, não identifica a causa técnica. Corrigir o dado de origem permite voltar a comparar as lojas numa base consistente.</p></div></details><p id="faStatus" role="status"></p>';
