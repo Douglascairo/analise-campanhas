@@ -633,6 +633,13 @@ html.dl-ok .xbtn{display:inline-flex}
 
 
 
+
+
+
+
+
+
+
 /* ACTION_LAYOUT_START */
 /* Controle de ações — navegação e calendário, sem alterar os dados. */
 body{margin:0;--nav-width:248px}
@@ -3119,6 +3126,13 @@ renderOUI(); renderRouge();
 
 
 
+
+
+
+
+
+
+
 /* ACTION_UI_START */
 /* Progressive enhancement: keeps existing calculations and export handlers. */
 (function refineActionDashboard(){
@@ -4126,8 +4140,17 @@ const FLOW_DATA={"schema":2,"sourceMode":"direct","flowBasis":"Grupos visitantes
    const paid=good.filter(r=>r.sales>0&&valid(r.revenue)&&r.revenue>=0),revenue=sum(paid.map(r=>r.revenue)),ticket=ratio(revenue,sum(paid.map(r=>r.sales)));
    return {visitors,sales,rate:ratio(sales,visitors),ticket,revenue,rows:rows.length,validHours:good.length,issues:rows.filter(r=>issue(r)).length,zero:rows.filter(r=>!issue(r)&&r.visitors===0).length,knownVisitors:sum(rows.map(r=>r.visitors>0?r.visitors:0)),gap45:needed(visitors,sales,.45),gap55:needed(visitors,sales,.55)};
  }
+ function closedRange(snapshot,from,to){
+   const base=snapshot.periods.month;
+   if(!from||!to||from>to)return null;
+   const exact=[base,...(snapshot.closedPeriods||[])].find(p=>p&&!p.partial&&p.from===from&&p.to===to);
+   if(exact)return exact;
+   // Date-level exports are required for other ranges. Never prorate or
+   // sum overlapping monthly snapshots to fabricate a custom period.
+   return null;
+ }
  function select(snapshot,f={}){
-   const stores=snapshot.stores.filter(s=>(!f.sup||s.sup===f.sup)&&(!f.store||s.code===f.store)),codes=new Set(stores.map(s=>s.code)),period=snapshot.periods[f.period||'month'];
+   const stores=snapshot.stores.filter(s=>(!f.sup||s.sup===f.sup)&&(!f.store||s.code===f.store)),codes=new Set(stores.map(s=>s.code)),period=f.period==='month'&&f.from&&f.to?closedRange(snapshot,f.from,f.to):snapshot.periods[f.period||'month'];
    return {stores,period,rows:(period?.rows||[]).filter(r=>codes.has(r.code)&&(!f.hour||r.hour===f.hour))};
  }
  function detailRows(snapshot,f={}){
@@ -4155,16 +4178,19 @@ const FLOW_DATA={"schema":2,"sourceMode":"direct","flowBasis":"Grupos visitantes
    const alerts=rows.filter(r=>usable(r)&&r.visitors>=minimum&&r.rate<target-1e-12).map(r=>({...r,target,deltaTarget:target-r.rate,targetGap:needed(r.visitors,r.sales,target)})).sort((a,b)=>b.targetGap-a.targetGap||b.visitors-a.visitors||a.rate-b.rate);
    return {rows,total,byHour,stores,alerts,drops:drops(snapshot,f,minimum,points),problems:rows.filter(r=>r.problem)};
  }
- const core={valid,ratio,issue,usable,needed,status,aggregate,select,detailRows,drops,analyze};if(typeof module!=='undefined'&&module.exports)module.exports=core;
+ const core={valid,ratio,issue,usable,needed,status,aggregate,closedRange,select,detailRows,drops,analyze};if(typeof module!=='undefined'&&module.exports)module.exports=core;
  if(typeof document==='undefined'||typeof FLOW_DATA==='undefined'||!document.body?.prepend||!document.getElementById('actionSidebar'))return;
  window.CounterFlowCore=core;
  const D=FLOW_DATA,q=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const integer=n=>valid(n)?n.toLocaleString('pt-BR',{maximumFractionDigits:0}):'—',percent=n=>valid(n)?(n*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—',money=n=>valid(n)?n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—',date=d=>d.split('-').reverse().join('/'),points=n=>valid(n)?(n>0?'+':'')+(n*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+' p.p.':'—';
- let partialCut='';const snapshot=()=>{const base=D.snapshots.find(s=>s.date===reference),cut=(D.partials||[]).find(x=>x.date===reference&&x.period.cutoff===partialCut);return partialMode&&cut?{...base,periods:{...base.periods,day:cut.period}}:base;};let reference=D.snapshots.at(-1).date;
- const filters={period:'month',sup:'',store:'',hour:''};let minimum=10,target=.45,dropPoints=10,active=false,partialMode=false,latest;const sorts={},exports=new Map();
+ let partialCut='';const snapshot=()=>{const base={...D.snapshots.find(s=>s.date===reference),closedPeriods:D.snapshots.map(s=>s.periods.month)},cut=(D.partials||[]).find(x=>x.date===reference&&x.period.cutoff===partialCut);return partialMode&&cut?{...base,periods:{...base.periods,day:cut.period}}:base;};let reference=D.snapshots.at(-1).date;
+ const filters={period:'month',sup:'',store:'',hour:'',from:'',to:''};let minimum=10,target=.45,dropPoints=10,active=false,partialMode=false,latest;const sorts={},exports=new Map();
  const view=document.createElement('section');view.id='view-flow';view.className='cf';view.hidden=true;
  const panel=(id,title,note,extra='')=>'<section class="cf-panel"><div class="cf-heading"><div><h3>'+title+'</h3><p>'+note+'</p></div><button type="button" data-cf-export="'+id+'">Exportar Excel</button></div>'+extra+'<div class="cf-scroll"><table id="'+id+'"><thead></thead><tbody></tbody></table></div></section>';
  view.innerHTML='<section class="cf-panel"><div class="cf-fields"><label>Coleta<select id="cfReference" aria-label="Referência do fluxo"></select></label><label>Período<select id="cfPeriod" aria-label="Período do fluxo"><option value="month">Acumulado fechado</option><option value="day">Parcial do dia</option></select></label><label hidden>Corte da parcial<select id="cfCut" aria-label="Corte da parcial"></select></label><label>Supervisora<select id="cfSup" aria-label="Supervisora do fluxo"><option value="">Todas as supervisoras</option></select></label><label>Loja<select id="cfStore" aria-label="Loja do fluxo"></select></label><label>Faixa horária<select id="cfHour" aria-label="Faixa horária do fluxo"></select></label><button type="button" id="cfReset">Visão geral</button></div><p id="cfSource" class="cf-note"></p></section><div id="cfPortalTotals" class="cf-kpis"></div><div id="cfKpis" class="cf-kpis"></div><div id="cfQualityNote" class="cf-notice" role="status"></div><section class="cf-panel"><p class="cf-eyebrow">Foco da gestão</p><h3>Alertas por horário</h3><div class="cf-fields"><label>Meta para o alerta<select id="cfTarget" aria-label="Meta de conversão dos alertas"><option value="0.45">1ª meta · 45%</option><option value="0.55">2ª meta · 55%</option></select></label><label>Mínimo de visitantes por faixa<input id="cfMinimum" aria-label="Visitantes mínimos para alertar" type="number" value="10" min="1" step="1"></label><label>Queda mínima (p.p.)<input id="cfDrop" aria-label="Queda mínima em pontos percentuais" type="number" value="10" min="0.1" step="0.1"></label></div><p class="cf-note">Critérios de alerta ajustáveis; não alteram as metas nem os totais. Faixas pequenas continuam no mapa e nas tabelas, mas ficam fora dos alertas. Quedas exigem volume mínimo nos dois períodos comparados.</p><div id="cfPriorities" class="cf-priorities"></div></section>'+panel('cfSupervisors','Comparação das supervisoras','Resultados do recorte por supervisão. A taxa usa somente faixas com duas bases válidas; a venda e os boletos totais continuam disponíveis.')+panel('cfAlerts','Horários abaixo da meta','Ordenados pelas vendas adicionais necessárias na faixa. Potenciais em reais são cenários ao TKM informado, sem garantia de faturamento; 45% e 55% são alternativas.')+panel('cfDrops','Quedas no último dia','Compara a faixa do dia da referência com a mesma faixa no acumulado anterior do mês, da própria loja. A referência atual não entra na base anterior. Somente pares com dados válidos e volume mínimo nos dois períodos.')+panel('cfHours','Ritmo por hora','Conversão = soma das vendas ÷ soma dos visitantes das faixas válidas. Nunca é média simples dos percentuais das lojas. A hora identifica o início da faixa.','<div id="cfChart" class="cf-chart"></div>')+panel('cfMatrix','Mapa horário por loja','Vermelho: abaixo de 45%; amarelo: de 45% até menos de 55%; verde: 55% ou mais. Roxo: conferir medição. Cinza: sem visitantes ou sem linha na fonte. Clique na taxa para focar a loja e o horário.','<div class="cf-legend"><span class="cf-bad">Abaixo de 45%</span><span class="cf-mid">45% a &lt;55%</span><span class="cf-good">≥55%</span><span class="cf-issue">Conferir dados</span><span>Sem base / sem fluxo</span></div>')+panel('cfStores','Resultado das lojas','A taxa analisável usa somente as faixas válidas de cada loja. O total de boletos e a venda líquida menos trocas do Retaguarda permanecem ao lado, sem alteração. Lojas sem informação não viram zero.')+panel('cfDays','Evolução das parciais disponíveis','Somente parciais ou dias coletados diretamente nos portais. Cada dia usa o último corte disponível, sem somar parciais sobrepostas. Ausências não são estimadas.')+panel('cfQuality','Qualidade da medição','Avisos para conferência. Faixas acima de 100% permanecem no cálculo. Fluxo zero informado mantém os boletos no agregado, com taxa individual em branco. Apenas bases ausentes ou quantidades inválidas ficam fora.')+'<details class="cf-panel"><summary>Como calculamos e o que conferir</summary><div class="cf-method"><p><b>Metas:</b> conversão de pelo menos 45% na primeira etapa e pelo menos 55% na segunda. Atendimentos são a Qtd total de boletos do Retaguarda, conforme definição de Douglas. Venda em reais é Receita líquida (-) trocas. Fluxo usa grupos visitantes da Altervision na preferência armazenada.</p><p><b>Base válida:</b> visitantes informados e boletos informados, ambos não negativos. Acima de 100% permanece no cálculo com aviso. Visitantes positivos e zero boletos representam 0%. Fluxo zero informado mantém os boletos no agregado, sem taxa individual; visitantes ausentes não entram. Ausência de linha não comprova loja fechada.</p><p><b>Consultas por horário:</b> boletos e valores são diferenças entre consultas acumuladas por loja, com cortes nas horas cheias; a primeira e a última faixa seguem os limites informados. As diferenças são reconciliadas com o total oficial. Grupos são somados nas horas correspondentes da Altervision. Limites entre sistemas e canais ainda exigem conferência; horários são aproximados junto à fronteira de corte.</p><p><b>Oportunidade:</b> máximo de zero e arredondamento para cima de visitantes × meta − vendas. Valor estimado = vendas adicionais × TKM da faixa; sem vendas na faixa, usa TKM da loja calculado apenas onde há vendas, receita e fluxo válidos. Sem TKM, o valor fica em branco. Falta geral é calculada no agregado; a soma das oportunidades por faixa pode ser maior. Não some os cenários de 45% e 55%.</p><p><b>Quedas:</b> dia parcial contra o acumulado fechado anterior, na mesma loja e hora; o dia parcial não entra na referência histórica. A comparação exige as duas linhas, saldo anterior não negativo, visitantes positivos e volume mínimo. Alertas não provam falta de equipe: confira escala, abordagem e funcionamento do contador antes de agir.</p><p><b>Fonte:</b> Altervision para grupos visitantes e Retaguarda GB para boletos e venda líquida menos trocas. A planilha recebida por e-mail não alimenta este contador. Total de boletos pode conter canais que não geram visitantes físicos; por isso o índice e os cenários de meta são preliminares até a conferência da compatibilidade e dos cortes. Hora de coleta não é hora de atualização do fornecedor.</p></div></details><p id="cfExportStatus" role="status"></p>';
+ const rangeBar=document.createElement('div');rangeBar.id='cfClosedRange';rangeBar.className='cf-fields';
+ rangeBar.innerHTML='<label>Data inicial<input id="cfFrom" type="date" aria-label="Data inicial do consolidado"></label><label>Data final<input id="cfTo" type="date" aria-label="Data final do consolidado"></label><button type="button" id="cfApplyRange">Aplicar período</button><span id="cfRangeStatus" role="status"></span>';
+ view.querySelector('section').appendChild(rangeBar);
  const main=document.querySelector('main.wrap');main.insertBefore(view,main.querySelector('footer'));
  const nav=document.createElement('button');nav.id='cfNav';nav.type='button';nav.textContent='Contador de fluxo';const group=document.createElement('details');group.id='cfNavGroup';group.className='cf-nav-group';group.innerHTML='<summary>Contador de fluxo <span class="cf-nav-sign"></span></summary><nav aria-label="Contador de fluxo"></nav>';document.querySelector('.cm-nav-group nav').appendChild(group);group.querySelector('nav').appendChild(nav);nav.textContent='Visão consolidada';const partialNav=document.createElement('button');partialNav.id='cfPartialNav';partialNav.type='button';partialNav.textContent='Parcial do dia';group.querySelector('nav').appendChild(partialNav);
  const columns=(...a)=>a.map(([k,n,f])=>({k,n,f}));
@@ -4197,9 +4223,9 @@ const FLOW_DATA={"schema":2,"sourceMode":"direct","flowBasis":"Grupos visitantes
    svg+='<text x="'+(w-right+8)+'" y="'+(top+5)+'">'+integer(maxVisitors)+'</text><text x="'+(w-right+8)+'" y="'+bottom+'">0</text></svg><p class="cf-note">Barras claras: visitantes (eixo direito). Linha azul: conversão (eixo esquerdo). Tracejados: metas 45% e 55%.</p>';return svg;
  }
  function render(){
-   const s=snapshot(),A=latest=analyze(s,filters,minimum,target,dropPoints),T=A.total,periodLabel=s.periods[filters.period].label;
+   const original=snapshot(),chosen=filters.period==='month'?closedRange(original,filters.from||original.periods.month.from,filters.to||original.periods.month.to):original.periods.day,s={...original,periods:{...original.periods,[filters.period]:chosen}},A=latest=analyze(s,{...filters,from:'',to:''},minimum,target,dropPoints),T=A.total,periodLabel=chosen.label;
    q('cfSource').textContent=periodLabel+' · '+(filters.sup||'Rede')+' · '+(filters.store?s.stores.find(l=>l.code===filters.store).name:'todas as lojas')+' · '+s.periods[filters.period].sheet+' · '+s.file+'. Grupos visitantes da Altervision + Qtd total de boletos e Receita líquida (-) trocas do Retaguarda. Preparado em: '+new Date(D.builtAt).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+'.';
-   const full=select(s,filters),sourceTotals=filters.hour?[]:full.stores.map(st=>full.period.storeTotals[st.code]).filter(Boolean),all=!filters.sup&&!filters.store&&!filters.hour;
+   const full=select(s,{...filters,from:'',to:''}),sourceTotals=filters.hour?[]:full.stores.map(st=>full.period.storeTotals[st.code]).filter(Boolean),all=!filters.sup&&!filters.store&&!filters.hour;
    const official=all?full.period.total.sourceRate:sourceTotals.length&&sourceTotals.every(t=>valid(t.visitors)&&valid(t.sales))?ratio(sum(sourceTotals.map(t=>t.sales)),sum(sourceTotals.map(t=>t.visitors))):null;
    const unmeasurable=T.visitors===0;
    const card=(label,value,note,kind='')=>'<article class="'+kind+'"><span>'+label+'</span><strong>'+value+'</strong><small>'+note+'</small></article>';
@@ -4228,7 +4254,7 @@ const FLOW_DATA={"schema":2,"sourceMode":"direct","flowBasis":"Grupos visitantes
    exports.set('cfMatrix',{name:'Mapa de conversao',head:['Supervisora','Loja',...hours],rows:A.stores.map(s=>[s.sup,s.name,...hours.map(h=>{const r=lookup.get(s.code+'|'+h);return r?.rate??(r?.problem||null);})]),pct:hours.map((h,i)=>i+2),widths:[18,26,...hours.map(()=>18)]});
  }
  function activate(partial=false){
-   partialMode=partial;filters.period=partial?'day':'month';q('cfPeriod').value=filters.period;q('cfPeriod').disabled=true;
+   partialMode=partial;filters.period=partial?'day':'month';filters.from='';filters.to='';q('cfClosedRange').hidden=partial;q('cfFrom').value=snapshot().periods.month.from;q('cfTo').value=snapshot().periods.month.to;q('cfRangeStatus').textContent='';q('cfPeriod').value=filters.period;q('cfPeriod').disabled=true;
    active=true;document.querySelectorAll('main.wrap > [id^="view-"]').forEach(el=>el.hidden=el!==view);q('actionDateFilter').hidden=true;q('noteMain').hidden=true;document.body.classList.remove('natal-active');
    document.querySelectorAll('#tabs .tab,#cmNavStores,#natalNav').forEach(b=>{b.classList.remove('on');b.removeAttribute('aria-current');});nav.classList.toggle('on',!partial);partialNav.classList.toggle('on',partial);nav.removeAttribute('aria-current');partialNav.removeAttribute('aria-current');(partial?partialNav:nav).setAttribute('aria-current','page');
    q('actionHeading').textContent=partial?'Parcial do dia':'Contador de fluxo';q('actionTrail').textContent='Análise comercial / Contador de fluxo'+(partial?' / Parcial do dia':'');q('actionSubheading').textContent='Altervision + Retaguarda · lojas, horários e metas';q('actionUpdated').textContent=date(reference);document.querySelector('.action-context .eyebrow').firstChild.textContent='Gestão / ';history.replaceState(null,'',partial?'#fluxo-parcial':'#fluxo');options();render();
@@ -4240,10 +4266,16 @@ const FLOW_DATA={"schema":2,"sourceMode":"direct","flowBasis":"Grupos visitantes
  q('cfReference').innerHTML=D.snapshots.slice().reverse().map(s=>'<option value="'+s.date+'">'+date(s.date)+'</option>').join('');q('cfReference').value=reference;
  q('cfSup').innerHTML+=[...new Set(snapshot().stores.map(s=>s.sup))].sort().map(s=>'<option>'+esc(s)+'</option>').join('');
  ['cfReference','cfPeriod','cfSup','cfStore','cfHour'].forEach(id=>q(id).addEventListener('change',e=>{if(id==='cfReference')reference=e.target.value;else filters[{cfPeriod:'period',cfSup:'sup',cfStore:'store',cfHour:'hour'}[id]]=e.target.value;if(id==='cfSup')filters.store='';options();if(active)q('actionUpdated').textContent=date(reference);render();}));
+ q('cfApplyRange').addEventListener('click',()=>{
+   const from=q('cfFrom').value,to=q('cfTo').value;
+   const chosen=closedRange(snapshot(),from,to);
+   if(!chosen){q('cfRangeStatus').textContent='Este intervalo ainda não tem fechamento diário validado. O resultado abaixo permanece no último período aplicado; não é uma estimativa do intervalo digitado.';return;}
+   filters.from=from;filters.to=to;q('cfRangeStatus').textContent='Período aplicado: '+date(from)+' a '+date(to);render();
+ });
  q('cfCut').addEventListener('change',e=>{partialCut=e.target.value;options();render();});
  q('cfTarget').addEventListener('change',e=>{target=+e.target.value;render();});
  for(const [id,key] of [['cfMinimum','minimum'],['cfDrop','drop']])q(id).addEventListener('change',e=>{const n=+e.target.value;if(!valid(n)||n<=0){e.target.value=key==='minimum'?minimum:dropPoints;return;}if(key==='minimum')minimum=Math.ceil(n);else dropPoints=n;render();});
- q('cfReset').addEventListener('click',()=>{Object.assign(filters,{period:partialMode?'day':'month',sup:'',store:'',hour:''});q('cfSup').value='';q('cfPeriod').value=filters.period;options();render();});
+ q('cfReset').addEventListener('click',()=>{Object.assign(filters,{period:partialMode?'day':'month',sup:'',store:'',hour:'',from:'',to:''});q('cfFrom').value=snapshot().periods.month.from;q('cfTo').value=snapshot().periods.month.to;q('cfRangeStatus').textContent='';q('cfSup').value='';q('cfPeriod').value=filters.period;options();render();});
  view.addEventListener('click',async e=>{
    if(e.target.closest('[data-cf-sort]'))e.stopPropagation();
    const qualityLink=e.target.closest('a[href="#cfQuality"]');if(qualityLink){e.preventDefault();q('cfQuality').scrollIntoView({behavior:'smooth'});return;}
@@ -4251,7 +4283,7 @@ const FLOW_DATA={"schema":2,"sourceMode":"direct","flowBasis":"Grupos visitantes
    const store=e.target.closest('[data-cf-store]');if(store){filters.store=store.dataset.cfStore;filters.sup=snapshot().stores.find(s=>s.code===filters.store).sup;filters.hour=store.dataset.cfHour||'';q('cfSup').value=filters.sup;options();render();q('view-flow').scrollIntoView({behavior:'smooth'});return;}
    const exportButton=e.target.closest('[data-cf-export]');if(!exportButton)return;
    const spec=exports.get(exportButton.dataset.cfExport);if(!spec)return;
-   try{const file=sheetFile({base:'Contador_fluxo_'+reference+'_'+filters.period+'_'+(filters.sup||'Rede')+'_'+(filters.store||'Todas'),periodo:date(reference),sheets:[spec,{name:'Premissas',head:['Campo','Informação'],rows:[['Fonte',snapshot().file],['Aba',snapshot().periods[filters.period].sheet],['Referência',date(reference)],['Supervisora',filters.sup||'Todas'],['Loja',snapshot().stores.find(s=>s.code===filters.store)?.name||'Todas'],['Hora',filters.hour||'Todas'],['Metas','≥45% e ≥55%; cenários alternativos'],['Volume mínimo',minimum],['Queda mínima p.p.',dropPoints],['Conversão','Soma das vendas / soma dos visitantes apenas em faixas válidas; nunca média de percentuais'],['Dados a conferir','Visitantes ausentes, vendas sem fluxo, negativos, taxa >100% e vendas não confirmadas ficam fora da base operacional'],['Oportunidade','Arredondamento para cima de visitantes x meta - vendas, limitado a zero. R$ usa TKM da faixa ou da loja; estimativa, não previsão'],['Quedas','Dia parcial vs acumulado fechado anterior, sem incluir o próprio dia, na mesma loja e hora'],['Acumulados','Nunca somados entre arquivos; apenas fotografias por referência']] }]});await(await claude.use('downloads')).save(file);q('cfExportStatus').textContent='Excel exportado com todos os resultados filtrados e as premissas.';}catch(error){q('cfExportStatus').textContent='Não foi possível exportar: '+error.message;}
+   try{const file=sheetFile({base:'Contador_fluxo_'+reference+'_'+filters.period+'_'+(filters.sup||'Rede')+'_'+(filters.store||'Todas'),periodo:date(reference),sheets:[spec,{name:'Premissas',head:['Campo','Informação'],rows:[['Fonte',snapshot().file],['Aba',select(snapshot(),filters).period.sheet],['Referência',date(reference)],['Supervisora',filters.sup||'Todas'],['Loja',snapshot().stores.find(s=>s.code===filters.store)?.name||'Todas'],['Hora',filters.hour||'Todas'],['Metas','≥45% e ≥55%; cenários alternativos'],['Volume mínimo',minimum],['Queda mínima p.p.',dropPoints],['Conversão','Soma das vendas / soma dos visitantes apenas em faixas válidas; nunca média de percentuais'],['Dados a conferir','Acima de 100% incluído com aviso. Fluxo zero informado mantém boletos no agregado, sem taxa individual. Visitantes positivos e zero boletos = 0%. Somente bases ausentes ou inválidas ficam fora.'],['Oportunidade','Arredondamento para cima de visitantes x meta - vendas, limitado a zero. R$ usa TKM da faixa ou da loja; estimativa, não previsão'],['Quedas','Dia parcial vs acumulado fechado anterior, sem incluir o próprio dia, na mesma loja e hora'],['Acumulados','Nunca somados entre arquivos; apenas fotografias por referência']] }]});await(await claude.use('downloads')).save(file);q('cfExportStatus').textContent='Excel exportado com todos os resultados filtrados e as premissas.';}catch(error){q('cfExportStatus').textContent='Não foi possível exportar: '+error.message;}
  });
  options();if(location.hash==='#fluxo'||location.hash==='#fluxo-parcial')activate(location.hash==='#fluxo-parcial');
 })();
