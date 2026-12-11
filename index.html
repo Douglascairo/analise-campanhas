@@ -668,6 +668,13 @@ html.dl-ok .xbtn{display:inline-flex}
 
 
 
+
+
+
+
+
+
+
 /* ACTION_LAYOUT_START */
 /* Controle de ações — navegação e calendário, sem alterar os dados. */
 body{margin:0;--nav-width:248px}
@@ -851,6 +858,23 @@ main.wrap{padding-top:24px}
 .fa-bridge{display:grid;grid-template-columns:1fr 24px 1.2fr 24px 1fr;align-items:center;gap:12px;margin:23px 0}.fa-bridge article{padding:20px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:12px}.fa-bridge article:last-child{background:var(--blue-soft);border-color:var(--blue)}.fa-bridge small{font-size:12px;line-height:1.6;color:var(--muted)}.fa-bridge strong{font:600 23px var(--fontD);overflow-wrap:anywhere}.fa-bridge b{font-size:16px;color:var(--blue-ink)}.fa-arrow{font-size:25px;color:var(--muted);text-align:center}
 .fa-pdf-buttons{display:flex;gap:10px;flex-wrap:wrap;margin:17px 0}.fa-pdf-buttons button:disabled,#faPdfZip:disabled{opacity:.55;cursor:wait}#faPdfStatus{font-size:13px;line-height:1.7;color:var(--blue-ink)}
 @media(max-width:1000px){.fa-bridge{grid-template-columns:1fr}.fa-arrow{transform:rotate(90deg)}.fa-bridge article{min-height:0;padding:18px}}
+
+#fsPanel .fs-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+#fsPanel .fs-scroll{overflow-x:auto;margin:16px 0}
+#fsPanel table{width:100%;border-collapse:collapse;font-size:13px}
+#fsPanel th,#fsPanel td{padding:11px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+#fsPanel th{background:var(--surface2,var(--surface));color:var(--muted)}
+#fsPanel td:last-child{white-space:normal;min-width:185px}
+#fsPanel .fs-alert{color:var(--cf-bad);font-weight:700}
+#fsPanel details{border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:14px}
+#fsPanel summary{cursor:pointer;font-weight:600;color:var(--fg)}
+#fsPanel .fs-fields{display:grid;grid-template-columns:repeat(4,minmax(125px,1fr));gap:14px;margin-top:18px}
+#fsPanel .fs-fields input{width:100%}
+#fsPanel .fs-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+#fsPanel .fs-kpis article{padding:16px;border-radius:10px;background:var(--surface2,var(--surface));border:1px solid var(--line)}
+#fsPanel .fs-kpis strong{display:block;font-size:23px;margin:8px 0;color:var(--fg)}
+#fsPanel .fs-kpis span,#fsPanel .fs-kpis small{color:var(--muted);font-size:12px}
+@media(max-width:800px){#fsPanel .fs-fields,#fsPanel .fs-kpis{grid-template-columns:repeat(2,minmax(110px,1fr))}}
 
 /* FLOW_CSS_END */
 
@@ -3189,6 +3213,13 @@ renderOUI(); renderRouge();
 
 
 
+
+
+
+
+
+
+
 /* ACTION_UI_START */
 /* Progressive enhancement: keeps existing calculations and export handlers. */
 (function refineActionDashboard(){
@@ -4278,6 +4309,7 @@ const FLOW_DATA={"schema":2,"sourceMode":"direct","flowBasis":"Grupos visitantes
    paths.forEach((p,i)=>{if(p)svg+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" class="cf-dot"><title>'+hours[i].hour+': '+percent(hours[i].rate)+'</title></circle>';});
    svg+='<text x="'+(w-right+8)+'" y="'+(top+5)+'">'+integer(maxVisitors)+'</text><text x="'+(w-right+8)+'" y="'+bottom+'">0</text></svg><p class="cf-note">Barras claras: visitantes (eixo direito). Linha azul: conversão (eixo esquerdo). Tracejados: metas 45% e 55%.</p>';return svg;
  }
+ window.flowStaffingContext=()=>{const original=snapshot(),period=closedRange(original,filters.from||original.periods.month.from,filters.to||original.periods.month.to);return {snapshot:period?{...original,periods:{...original.periods,month:period}}:original,partial:partialMode};};
  function render(){
    const original=snapshot(),chosen=filters.period==='month'?closedRange(original,filters.from||original.periods.month.from,filters.to||original.periods.month.to):original.periods.day,s={...original,periods:{...original.periods,[filters.period]:chosen}},A=latest=analyze(s,{...filters,from:'',to:''},minimum,target,dropPoints),T=A.total,periodLabel=chosen.label;
    q('cfSource').textContent=periodLabel+' · '+(filters.sup||'Rede')+' · '+(filters.store?s.stores.find(l=>l.code===filters.store).name:'todas as lojas')+' · '+s.periods[filters.period].sheet+' · '+s.file+'. Grupos visitantes da Altervision + Qtd total de boletos e Receita líquida (-) trocas do Retaguarda. Preparado em: '+new Date(D.builtAt).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+'.';
@@ -4302,6 +4334,7 @@ const FLOW_DATA={"schema":2,"sourceMode":"direct","flowBasis":"Grupos visitantes
    const daily=(D.partials||[]).filter(x=>x.date<=reference&&x.date.slice(0,7)===reference.slice(0,7)).map(x=>({date:date(x.date)+' até '+x.period.cutoff,iso:x.date+' '+x.period.cutoff,...aggregate(select({stores:x.stores,periods:{day:x.period}},{...filters,period:'day'}).rows)}));
    table('cfDays',columns(['date','Data'],['visitors','Visitantes válidos','int'],['sales','Vendas válidas','int'],['rate','Conversão válida','pct'],['gap45','Faltam p/45%','int'],['gap55','Faltam p/55%','int'],['issues','Faixas para conferir','int']),daily,'iso',false);
    table('cfQuality',[...identity,...columns(['state','O que conferir'],['included','Incluída no cálculo'],['sourceSales','Vendas na fonte','int'],['visitors','Visitantes na fonte','int'],['sourceRate','Taxa na fonte','pct'],['revenue','Receita na fonte','money'],['salesFile','Arquivo Retaguarda'],['previousSalesFile','Corte anterior'],['row','Linha CSV','int'])],A.problems,'state',false);
+   window.FlowStaffingUI?.render();
  }
  function renderMatrix(A){
    const hours=A.byHour.map(r=>r.hour),lookup=new Map(A.rows.map(r=>[r.code+'|'+r.hour,r]));
@@ -4527,6 +4560,96 @@ const FLOW_DATA={"schema":2,"sourceMode":"direct","flowBasis":"Grupos visitantes
    return new Uint8Array(doc.output('arraybuffer'));
  }
  const api={create};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(typeof window!=='undefined')window.FlowAuditPDF=api;
+})();
+
+/* Consolidated hourly alerts: same conversion core, explicit staffing hypotheses. */
+(function flowStaffingModule(){
+ 'use strict';
+ const C=typeof module!=='undefined'&&module.exports?require('./flow.js'):window.CounterFlowCore;
+ if(!C)return;
+ const sum=a=>a.reduce((n,x)=>n+x,0),core=r=>Number(r.hour.slice(0,2))>=9&&Number(r.hour.slice(0,2))<=18;
+ const defaults={sup:'',store:'',target:.45,minimum:10,minutes:6,availability:.8,ticket:170};
+ function plan(snapshot,options={}){
+   const o={...defaults,...options},period=snapshot.periods.month;
+   if(!period||period.partial)throw new Error('A análise exige um período consolidado fechado.');
+   if(![.45,.55].includes(o.target)||!Number.isFinite(o.minimum)||o.minimum<1||!Number.isFinite(o.minutes)||o.minutes<=0||!Number.isFinite(o.availability)||o.availability<=0||o.availability>1||!Number.isFinite(o.ticket)||o.ticket<0)throw new Error('Confira as premissas: duração positiva, disponibilidade entre 1% e 100%, TKM não negativo e volume mínimo válido.');
+   const days=Math.round((Date.parse(period.to+'T12:00:00Z')-Date.parse(period.from+'T12:00:00Z'))/86400000)+1;
+   if(days<1||!Number.isFinite(days))throw new Error('Período fechado inválido.');
+   const capacity=60*o.availability/o.minutes;
+   const A=C.analyze(snapshot,{period:'month',sup:o.sup,store:o.store},o.minimum,o.target);
+   const rows=A.alerts.map(r=>{const h=Number(r.hour.slice(0,2)),avg=r.visitors/days;return {...r,average:avg,coverage:h<8?null:Math.ceil(avg/capacity-1e-12),central:core(r),lowSample:avg<5,focus:!core(r)?'Conferir expediente / corte':h>=12&&h<=14?'Conferir cobertura no almoço':h>=15&&h<=17?'Conferir lanche / passagem':h===18?'Conferir saída / fim de turno':'Conferir escala / abordagem'};});
+   const stores=A.stores.filter(s=>rows.some(r=>r.code===s.code)).map(s=>{const rs=rows.filter(r=>r.code===s.code).sort((a,b)=>a.hour.localeCompare(b.hour)),central=rs.filter(r=>r.central),gap=sum(central.map(r=>r.targetGap));return {...s,rows:rs,central:central.length,gap,peak:central.slice().sort((a,b)=>b.targetGap-a.targetGap)[0]||null};}).sort((a,b)=>b.gap-a.gap||a.sup.localeCompare(b.sup)||a.name.localeCompare(b.name));
+   const supervisors=[...new Set(stores.map(s=>s.sup))].sort().map(sup=>({sup,stores:stores.filter(s=>s.sup===sup),rows:rows.filter(r=>r.sup===sup)}));
+   const central=rows.filter(r=>r.central),gap=sum(central.map(r=>r.targetGap));
+   return {options:o,days,capacity,theoretical:60/o.minutes,period,reference:snapshot.date,stores,supervisors,rows,central:central.length,border:rows.length-central.length,gap,scenario:gap*o.ticket};
+ }
+ const clean=x=>String(x??'-').replace(/[–—−]/g,'-').replace(/\s+/g,' ').trim();
+ const number=(x,n=0)=>Number.isFinite(x)?x.toLocaleString('pt-BR',{minimumFractionDigits:n,maximumFractionDigits:n}):'-';
+ const pct=x=>Number.isFinite(x)?number(x*100,1)+'%':'-';
+ const money=x=>'R$ '+number(x,2),date=x=>x.split('-').reverse().join('/');
+ function createPDF(jsPDF,P,sup){
+   const chosen=P.stores.filter(s=>s.sup===sup);if(!chosen.length)throw new Error('Nenhuma loja com alertas nesta supervisão.');
+   const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true}),left=12,width=273,bottom=190;
+   doc.setProperties({title:'Alertas de horários e cobertura | '+sup,author:'Sfera Multifranquias'});
+   function text(v,x,y,w,size=9,bold=false){doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);const a=doc.splitTextToSize(clean(v),w);doc.text(a,x,y);return a.length*size*.42;}
+   function header(title){doc.setFillColor(12,159,230);doc.rect(0,0,297,3,'F');doc.setTextColor(0,119,170);text('sfera',left,13,30,17,true);doc.setTextColor(25,43,54);text(sup+' | Alertas horários e cobertura',45,13,240,14,true);let y=24;y+=text(title,left,y,width,12,true)+3;y+=text('Consolidado '+date(P.period.from)+' a '+date(P.period.to)+' | Altervision + Retaguarda | '+P.days+' dias corridos',left,y,width,8)+2;return y;}
+   function next(title){doc.addPage();return header(title);}
+   let title='Resumo da supervisão',y=header(title);
+   function paragraph(v,size=8.5){doc.setFontSize(size);const h=doc.splitTextToSize(clean(v),width).length*size*.42+4;if(y+h>bottom)y=next(title+' (continuação)');y+=text(v,left,y,width,size)+4;}
+   function table(head,rows,widths){
+     function tableHead(){doc.setFillColor(27,55,70);doc.rect(left,y,width,12,'F');doc.setTextColor(255,255,255);let x=left;head.forEach((h,i)=>{text(h,x+2,y+4,widths[i]-4,7.3,true);x+=widths[i];});y+=12;doc.setTextColor(25,43,54);}
+     if(y+25>bottom)y=next(title+' (continuação)');tableHead();
+     rows.forEach((row,i)=>{doc.setFont('helvetica','normal');doc.setFontSize(8);const cells=row.map((v,j)=>doc.splitTextToSize(clean(v),widths[j]-4)),height=Math.max(7,...cells.map(c=>c.length*3.4+3));if(y+height>bottom){y=next(title+' (continuação)');tableHead();}if(i%2===0){doc.setFillColor(237,246,251);doc.rect(left,y,width,height,'F');}let x=left;doc.setFont('helvetica','normal');doc.setFontSize(8);cells.forEach((c,j)=>{doc.text(c,x+2,y+4);x+=widths[j];});y+=height;});y+=6;
+   }
+   const rs=chosen.flatMap(s=>s.rows),central=rs.filter(core),gap=sum(central.map(r=>r.targetGap));
+   paragraph(chosen.length+' lojas com alertas | '+rs.length+' faixas abaixo de '+pct(P.options.target)+' | mínimo '+P.options.minimum+' grupos acumulados na faixa. Só lojas com alertas aparecem.');
+   paragraph('Capacidade: '+number(P.theoretical,1)+' contatos/h teóricos; '+number(P.capacity,1)+' contatos/h no cenário de '+P.options.minutes+' minutos e '+pct(P.options.availability)+' do tempo para atender. Hipótese própria, não referência universal de qualidade.');
+   table(['Loja / PDV','Faixas em alerta','Faixas 9h-18h','Faltam para a meta em 9h-18h'],chosen.map(s=>[s.name+' / '+s.code,s.rows.length,s.central,s.gap]),[110,45,45,73]);
+   paragraph('Cenário nas faixas em alerta de 9h a 18h: '+number(gap)+' boletos adicionais até '+pct(P.options.target)+', equivalentes a '+money(gap*P.options.ticket)+' ao TKM hipotético de '+money(P.options.ticket)+'. Não é venda perdida comprovada nem previsão. Não somar cenários de 45% e 55%.');
+   title='Como conferir a escala';y=next(title);
+   paragraph('Grupos/dia = fluxo na faixa / '+P.days+' dias corridos. Cobertura simulada = teto de grupos/dia / '+number(P.capacity,1)+' contatos por consultora/h. Supõe contato com todos os grupos. É equipe disponível média total, não quantidade adicional, pico diário ou número a contratar. Se 6 minutos medirem só quem compra, medir também quem não compra antes de dimensionar por visitantes.');
+   paragraph('Almoço (12h-14h): conferir saídas simultâneas e cobertura no salão. Lanche (15h-17h): cruzar pausas, caixa e reposição. Sem escala real e tempos de espera, a causa da queda não está comprovada. Não considerar em cobertura quem estiver em intervalo.');
+   paragraph('Antes de 9h e a partir de 19h: conferir expediente e cortes. Essas bordas são uma classificação do relatório, não prova de loja fechada. Médias de dias corridos podem subestimar demanda nos dias efetivamente abertos.');
+   paragraph('TKM R$170 / preço médio R$65 = aproximadamente 2,62 peças por boleto; não mede duração de contato. Conversão = boletos / grupos; pode haver canais distintos e fronteiras horárias. Taxas preliminares. Acima de 100% e fluxo zero conhecido permanecem incluídos; visitantes positivos sem boletos = 0%; ausências não viram zero.');
+   paragraph('Teste sugerido: registrar presença, intervalos, contatos sem compra, espera e grupos sem abordagem; testar ajustes durante uma semana e comparar conversão, TKM, P.A. e satisfação. Não há padrão universal localizado de contatos/h para perfumaria nas referências consultadas.');
+   paragraph('Referências: Mani, Kesavan e Swaminathan, estudo horário de tráfego, vendas e trabalho em 41 lojas: doi.org/10.1111/poms.12237. McKinsey, Smarter schedules, better budgets (2015): planejamento por atividades e carga específica da loja. Os cenários de tempo/disponibilidade são próprios, não normas dessas fontes.');
+   for(const store of chosen){title=store.name+' | PDV '+store.code;y=next(title);paragraph(store.rows.length+' faixas em alerta; '+store.central+' entre 9h e 18h. Faltam '+store.gap+' boletos nas faixas centrais para '+pct(P.options.target)+', no período.');
+     table(['Faixa','Grupos período','Boletos período','Conversão','Grupos / dia','Faltam 45 / 55%','Cobertura simulada','Conferir'],store.rows.map(r=>[r.hour,r.visitors,r.sales,pct(r.rate),number(r.average,1),r.gap45+' / '+r.gap55,r.coverage??'-',r.focus+(r.lowSample?' | amostra baixa':'')]),[22,28,28,25,27,34,30,79]);
+     paragraph('Cobertura simulada = pessoas disponíveis no salão na hora média, com '+P.options.minutes+' min/contato e '+pct(P.options.availability)+' do tempo atendendo. Não comprova falta de consultoras. Grupos/dia inclui dias corridos; faixa 00h-07h59 é bloco de 8 horas e não tem cobertura/h calculada.',7.8);
+     paragraph('Ação: conferir presença, almoço, lanche, caixa, reposição, fila, abordagem, estoque e medição. Se a cobertura real já atender o cenário, investigar processo antes de propor reforço.',7.8);
+   }
+   const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setDrawColor(209,225,235);doc.line(left,198,left+width,198);doc.setTextColor(74,93,107);doc.setFont('helvetica','normal');doc.setFontSize(7);doc.text(clean(sup+' | '+date(P.period.from)+' a '+date(P.period.to)+' | '+P.options.minutes+' min | disponibilidade '+pct(P.options.availability)),left,203);doc.text(i+' / '+pages,left+width,203,{align:'right'});}
+   return new Uint8Array(doc.output('arraybuffer'));
+ }
+ const api={plan,createPDF,defaults};if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}window.FlowStaffingCore=api;
+ if(!window.flowStaffingContext||!document.getElementById('view-flow'))return;
+ const q=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const panel=document.createElement('section');panel.id='fsPanel';panel.className='cf-panel';
+ panel.innerHTML='<p class="cf-eyebrow">Consolidado | escala e atendimento</p><h3>Horários em alerta e cobertura</h3><p class="cf-note">Somente lojas com faixas abaixo da meta. Filtros próprios de supervisora e loja; período e coleta seguem a visão consolidada acima. O cenário aponta onde conferir a escala e os intervalos, sem comprovar falta de consultoras.</p><div class="fs-fields"><label>Supervisora<select id="fsSup" aria-label="Supervisora da cobertura"></select></label><label>Loja<select id="fsStore" aria-label="Loja da cobertura"></select></label><label>Meta do alerta<select id="fsTarget"><option value="0.45">45%</option><option value="0.55">55%</option></select></label><label>Grupos mínimos na faixa<input id="fsMinimum" type="number" min="1" step="1" value="10"></label><label>Minutos por atendimento<input id="fsMinutes" type="number" min="0.1" step="0.1" value="6"></label><label>Tempo disponível para atender (%)<input id="fsAvailability" type="number" min="1" max="100" value="80"></label><label>TKM do cenário (R$)<input id="fsTicket" type="number" min="0" step="0.01" value="170"></label><button id="fsReset" type="button">Restaurar premissas</button></div><p id="fsPeriod" class="cf-note"></p><div id="fsKpis" class="fs-kpis"></div><p id="fsPremises" class="cf-note"></p><div id="fsExports" class="fs-actions"></div><p id="fsStatus" class="cf-note" role="status"></p><div id="fsSummary"></div><div id="fsStores"></div><details><summary>Como interpretar a capacidade e os alertas</summary><p class="cf-note">6 minutos permitem 10 contatos/h sem folga. A disponibilidade de 80% gera um cenário de 8 contatos/h, sem garantia de qualidade. Cobertura = teto de grupos por dia / capacidade; são pessoas disponíveis no salão na hora média, não pessoas adicionais. A média usa dias corridos, não picos ou dias abertos. Almoço: conferir 12h-14h; lanche: 15h-17h. Não considerar pessoa em intervalo como cobertura. Se o tempo informado medir só compradores, falta medir os contatos sem venda. TKM R$170 / preço médio R$65 = 2,62 peças por boleto, sem determinar duração do atendimento.</p><p class="cf-note">Antes de 9h e a partir de 19h: validar expediente e fronteiras; não significa loja fechada. Faixas com menos de 5 grupos/dia são sinalizadas como amostra baixa. 00h-07h59 é um bloco de oito horas e não tem capacidade/h simulada. Taxas preliminares: canais e fronteiras a conferir; não há escala de presença nesta fonte. Acima de 100% e fluxo zero conhecido permanecem no agregado. Somente bases ausentes ou inválidas são excluídas.</p><p class="cf-note">Referências: <a href="https://doi.org/10.1111/poms.12237" target="_blank" rel="noopener">Mani, Kesavan e Swaminathan</a>; <a href="https://www.mckinsey.com/industries/retail/our-insights/smarter-schedules-better-budgets-how-to-improve-store-operations" target="_blank" rel="noopener">planejamento por atividades, McKinsey</a>. As fontes não definem os 8 contatos/h como padrão; é hipótese deste cenário.</p></details>';
+ const anchor=q('cfAlerts')?.closest('section');if(anchor)anchor.before(panel);else q('view-flow').appendChild(panel);
+ let o={...defaults},latest=null,busy=false;
+ const htmlTable=(head,rows)=>'<div class="fs-scroll"><table><thead><tr>'+head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ function render(){
+   const ctx=window.flowStaffingContext();panel.hidden=ctx.partial;if(ctx.partial)return;
+   const s=ctx.snapshot,available=s.stores.filter(st=>!o.sup||st.sup===o.sup);if(!available.some(st=>st.code===o.store))o.store='';
+   q('fsSup').innerHTML='<option value="">Todas as supervisoras</option>'+[...new Set(s.stores.map(st=>st.sup))].sort().map(sup=>'<option>'+esc(sup)+'</option>').join('');q('fsSup').value=o.sup;
+   q('fsStore').innerHTML='<option value="">Todas as lojas</option>'+available.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(st=>'<option value="'+st.code+'">'+esc(st.name)+'</option>').join('');q('fsStore').value=o.store;
+   try{latest=plan(s,o);}catch(error){latest=null;q('fsStatus').textContent=error.message;q('fsExports').innerHTML='';q('fsStores').innerHTML='';q('fsKpis').innerHTML='';q('fsSummary').innerHTML='';return;}
+   const P=latest;q('fsStatus').textContent='';q('fsPeriod').textContent=date(P.period.from)+' a '+date(P.period.to)+' | '+P.days+' dias corridos | '+(o.sup||'Rede')+' | '+(s.stores.find(x=>x.code===o.store)?.name||'todas as lojas')+' | somente faixas abaixo de '+pct(o.target)+'.';
+   q('fsKpis').innerHTML=[['Lojas em alerta',P.stores.length,'Somente lojas com faixas no critério'],['Faixas em alerta',P.rows.length,P.central+' entre 9h e 18h; '+P.border+' nas bordas'],['Capacidade simulada',number(P.capacity,1)+'/h',number(P.theoretical,1)+'/h teóricos; validar qualidade'],['Faltam nas faixas 9h-18h',number(P.gap)+' boletos','Para '+pct(o.target)+'; '+money(P.scenario)+' ao TKM hipotético']].map(([h,v,n])=>'<article><span>'+esc(h)+'</span><strong>'+esc(v)+'</strong><small>'+esc(n)+'</small></article>').join('');
+   q('fsPremises').textContent='Cobertura simulada = teto de (grupos na faixa / '+P.days+' dias / '+number(P.capacity,1)+' contatos por consultora/h). Hipótese: todos os grupos recebem contato; '+o.minutes+' minutos por contato; '+pct(o.availability)+' do tempo para atender. Não é equipe adicional, previsão ou diagnóstico de falta de pessoas. Déficits locais não são a falta no agregado. Cenários de 45% e 55% são alternativos.';
+   q('fsExports').innerHTML=P.supervisors.length?'<button type="button" data-fs-zip>Baixar PDFs por supervisora · ZIP</button>'+P.supervisors.map(sup=>'<button type="button" data-fs-pdf="'+esc(sup.sup)+'">PDF · '+esc(sup.sup)+' ('+sup.stores.length+' lojas)</button>').join(''):'<span>Nenhuma loja com alertas neste filtro.</span>';
+   q('fsSummary').innerHTML=htmlTable(['Supervisora','Lojas em alerta','Faixas','Faixas 9h-18h','Faltam para a meta em 9h-18h'],P.supervisors.map(sup=>[sup.sup,sup.stores.length,sup.rows.length,sup.rows.filter(core).length,number(sum(sup.rows.filter(core).map(r=>r.targetGap)))]));
+   q('fsStores').innerHTML=P.stores.map(st=>'<details><summary>'+esc(st.sup+' / '+st.name+' · '+st.rows.length+' faixas · '+st.gap+' boletos até '+pct(o.target)+' nas faixas 9h-18h')+'</summary>'+htmlTable(['Faixa','Grupos no período','Boletos no período','Conversão','Grupos/dia','Faltam 45% / 55%','Cobertura simulada','Conferir'],st.rows.map(r=>[r.hour,number(r.visitors),number(r.sales),pct(r.rate),number(r.average,1),r.gap45+' / '+r.gap55,r.coverage===null?'-':r.coverage+' consultora(s)',r.focus+(r.lowSample?' | amostra baixa':'')]))+'<p class="cf-note">Comparar a cobertura simulada com presença efetiva, almoço, lanche, caixa e reposição. Antes de 9h e a partir de 19h, conferir expediente. Se a escala já cobrir o fluxo, investigar abordagem, estoque e medição.</p></details>').join('');
+ }
+ window.FlowStaffingUI={render};
+ for(const [id,key] of [['fsSup','sup'],['fsStore','store'],['fsTarget','target'],['fsMinimum','minimum'],['fsMinutes','minutes'],['fsAvailability','availability'],['fsTicket','ticket']])q(id).addEventListener('change',e=>{o[key]=['sup','store'].includes(key)?e.target.value:Number(e.target.value)/(key==='availability'?100:1);if(key==='sup')o.store='';render();});
+ q('fsReset').addEventListener('click',()=>{o={...defaults};for(const [id,v]of Object.entries({fsTarget:.45,fsMinimum:10,fsMinutes:6,fsAvailability:80,fsTicket:170}))q(id).value=v;render();});
+ panel.addEventListener('click',async e=>{const b=e.target.closest('[data-fs-pdf],[data-fs-zip]');if(!b||busy||!latest)return;const P=latest,plans=P.supervisors.filter(s=>!b.dataset.fsPdf||s.sup===b.dataset.fsPdf);if(!plans.length)return;busy=true;panel.querySelectorAll('[data-fs-pdf],[data-fs-zip]').forEach(b=>b.disabled=true);
+   try{q('fsStatus').textContent='Preparando PDF(s) dos filtros selecionados...';await loadJsPDF();const slug=x=>x.normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-zA-Z0-9]+/g,'_'),files=plans.map(s=>({name:'Alertas_Horarios_'+slug(s.sup)+'_'+P.period.from+'_'+P.period.to+(P.options.store?'_PDV_'+P.options.store:'')+'.pdf',data:createPDF(window.jspdf.jsPDF,P,s.sup)}));const single=!!b.dataset.fsPdf;if(!single&&!window.NatalStorePDF?.zip)throw new Error('Compactador indisponível; use um botão individual.');const data=single?files[0].data:window.NatalStorePDF.zip(files),filename=single?files[0].name:'Alertas_Horarios_por_supervisora_'+P.period.from+'_'+P.period.to+'.zip';await(await claude.use('downloads')).save({filename,data:new Blob([data],{type:single?'application/pdf':'application/zip'})});q('fsStatus').textContent=single?'PDF exportado com as lojas em alerta do filtro.':files.length+' PDFs separados por supervisora exportados no ZIP.';
+   }catch(error){q('fsStatus').textContent='Não foi possível exportar: '+error.message;}finally{busy=false;panel.querySelectorAll('[data-fs-pdf],[data-fs-zip]').forEach(b=>b.disabled=false);}
+ });
+ render();
 })();
 
 /* FLOW_JS_END */
