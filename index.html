@@ -731,6 +731,13 @@ html.dl-ok .xbtn{display:inline-flex}
 
 
 
+
+
+
+
+
+
+
 /* ACTION_LAYOUT_START */
 /* Controle de ações — navegação e calendário, sem alterar os dados. */
 body{margin:0;--nav-width:248px}
@@ -3332,6 +3339,13 @@ renderOUI(); renderRouge();
 
 
 
+
+
+
+
+
+
+
 /* ACTION_UI_START */
 /* Progressive enhancement: keeps existing calculations and export handlers. */
 (function refineActionDashboard(){
@@ -4484,7 +4498,7 @@ const FLOW_DATA={"schema":2,"sourceMode":"direct","flowBasis":"Grupos visitantes
    const store=e.target.closest('[data-cf-store]');if(store){filters.store=store.dataset.cfStore;filters.sup=snapshot().stores.find(s=>s.code===filters.store).sup;filters.hour=store.dataset.cfHour||'';q('cfSup').value=filters.sup;options();render();q('view-flow').scrollIntoView({behavior:'smooth'});return;}
    const exportButton=e.target.closest('[data-cf-export]');if(!exportButton)return;
    const spec=exports.get(exportButton.dataset.cfExport);if(!spec)return;
-   try{const file=sheetFile({base:'Contador_fluxo_'+select(snapshot(),filters).period.to+'_'+filters.period+'_'+(filters.sup||'Rede')+'_'+(filters.store||'Todas'),periodo:date(select(snapshot(),filters).period.to),sheets:[spec,{name:'Premissas',head:['Campo','Informação'],rows:[['Fonte',snapshot().file],['Aba',select(snapshot(),filters).period.sheet],['Referência',date(reference)],['Supervisora',filters.sup||'Todas'],['Loja',snapshot().stores.find(s=>s.code===filters.store)?.name||'Todas'],['Hora',filters.hour||'Todas'],['Metas','≥45% e ≥55%; cenários alternativos'],['Volume mínimo',minimum],['Queda mínima p.p.',dropPoints],['Conversão','Soma das vendas / soma dos visitantes apenas em faixas válidas; nunca média de percentuais'],['Dados a conferir','Acima de 100% incluído com aviso. Fluxo zero informado mantém boletos no agregado, sem taxa individual. Visitantes positivos e zero boletos = 0%. Somente bases ausentes ou inválidas ficam fora.'],['Oportunidade','Arredondamento para cima de visitantes x meta - vendas, limitado a zero. R$ usa TKM da faixa ou da loja; estimativa, não previsão'],['Quedas','Dia parcial vs acumulado fechado anterior, sem incluir o próprio dia, na mesma loja e hora'],['Acumulados','Nunca somados entre arquivos; apenas fotografias por referência']] }]});await(await claude.use('downloads')).save(file);q('cfExportStatus').textContent='Excel exportado com todos os resultados filtrados e as premissas.';}catch(error){q('cfExportStatus').textContent='Não foi possível exportar: '+error.message;}
+   try{const file=sheetFile({base:'Contador_fluxo_'+select(snapshot(),filters).period.to+'_'+filters.period+'_'+(filters.sup||'Rede')+'_'+(filters.store||'Todas'),periodo:date(select(snapshot(),filters).period.to),sheets:[spec,{name:'Premissas',head:['Campo','Informação'],rows:[['Fonte',snapshot().file],['Aba',select(snapshot(),filters).period.sheet],['Referência',date(select(snapshot(),filters).period.to)],['Supervisora',filters.sup||'Todas'],['Loja',snapshot().stores.find(s=>s.code===filters.store)?.name||'Todas'],['Hora',filters.hour||'Todas'],['Metas','≥45% e ≥55%; cenários alternativos'],['Volume mínimo',minimum],['Queda mínima p.p.',dropPoints],['Conversão','Soma das vendas / soma dos visitantes apenas em faixas válidas; nunca média de percentuais'],['Dados a conferir','Acima de 100% incluído com aviso. Fluxo zero informado mantém boletos no agregado, sem taxa individual. Visitantes positivos e zero boletos = 0%. Somente bases ausentes ou inválidas ficam fora.'],['Oportunidade','Arredondamento para cima de visitantes x meta - vendas, limitado a zero. R$ usa TKM da faixa ou da loja; estimativa, não previsão'],['Quedas','Dia parcial vs acumulado fechado anterior, sem incluir o próprio dia, na mesma loja e hora'],['Acumulados','Nunca somados entre arquivos; apenas fotografias por referência']] }]});await(await claude.use('downloads')).save(file);q('cfExportStatus').textContent='Excel exportado com todos os resultados filtrados e as premissas.';}catch(error){q('cfExportStatus').textContent='Não foi possível exportar: '+error.message;}
  });
  options();if(location.hash==='#fluxo'||location.hash==='#fluxo-parcial')activate(location.hash==='#fluxo-parcial');
 })();
