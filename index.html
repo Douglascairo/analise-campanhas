@@ -745,6 +745,22 @@ html.dl-ok .xbtn{display:inline-flex}
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* ACTION_LAYOUT_START */
 /* Controle de ações — navegação e calendário, sem alterar os dados. */
 body{margin:0;--nav-width:248px}
@@ -947,6 +963,13 @@ main.wrap{padding-top:24px}
 @media(max-width:800px){#fsPanel .fs-fields,#fsPanel .fs-kpis{grid-template-columns:repeat(2,minmax(110px,1fr))}}
 
 /* FLOW_CSS_END */
+
+/* PEF_PARTIAL_CSS_START */
+.pp-filters{display:flex;flex-wrap:wrap;gap:18px;align-items:end}.pp-filters label{display:grid;gap:8px;min-width:180px;flex:1}.pp-filters select,.pp-filters button{padding:12px;border:1px solid var(--line,#c9ddeb);border-radius:10px;background:var(--card,#fff);color:inherit;font:inherit;max-width:100%}.pp-note{line-height:1.6;color:var(--muted,#617585);font-size:14px}.pp-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:22px 0}.pp-kpis article{border:1px solid var(--line,#d5e5ef);border-radius:18px;padding:24px;background:var(--card,#fff)}.pp-kpis span{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#617585)}.pp-kpis strong{display:block;font-size:28px;margin:15px 0}.pp-kpis small{display:block;line-height:1.6;color:var(--muted,#617585)}.pp-good{color:#14805c}.pp-bad{color:#d04455}.pp-progress{height:7px;background:#dcecf5;border-radius:8px;overflow:hidden;margin:12px 0}.pp-progress i{display:block;height:100%;background:#0c9fe6}.pp-table-wrap{overflow:auto;max-height:640px}.pp-table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}.pp-table th,.pp-table td{padding:16px;border-bottom:1px solid var(--line,#d5e5ef);text-align:right}.pp-table th:first-child,.pp-table td:first-child{text-align:left}.pp-table thead th{position:sticky;top:0;background:var(--soft,#e6f0f6);z-index:1}.pp-table th button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}.pp-table th small{display:block;color:var(--muted,#617585);font-weight:400}.pp-table td small{display:block;color:var(--muted,#617585)}.pp-table .pp-group{background:var(--soft,#eaf4fa);font-weight:700}.pp-head{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:18px}.pp-head button{border:1px solid #b9d6e7;background:var(--card,#fff);color:#007ab6;border-radius:10px;padding:10px 16px;cursor:pointer}.pp-status{font-size:13px;color:var(--muted,#617585)}#view-pef-partial{padding-bottom:40px}#view-pef-partial .card{margin-bottom:22px}#view-pef-partial details summary{cursor:pointer}.pp-alerts p{border-left:3px solid #0c9fe6;padding-left:14px;line-height:1.6}@media(max-width:700px){.pp-kpis{grid-template-columns:1fr}.pp-kpis strong{font-size:25px}.pp-head{align-items:start;flex-direction:column}}
+
+#view-pef-partial .card{background:var(--card,#fff);border:1px solid var(--line,#d5e5ef);border-radius:18px;padding:26px;margin:22px 0} #view-pef-partial h2,#view-pef-partial h3{margin-top:0}
+
+/* PEF_PARTIAL_CSS_END */
 
 </style>
 
@@ -3360,6 +3383,22 @@ renderOUI(); renderRouge();
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* ACTION_UI_START */
 /* Progressive enhancement: keeps existing calculations and export handlers. */
 (function refineActionDashboard(){
@@ -4793,6 +4832,87 @@ const FLOW_DATA={"schema":2,"sourceMode":"direct","flowBasis":"Grupos visitantes
 })();
 
 /* FLOW_JS_END */
+
+/* PEF_PARTIAL_JS_START */
+const PEF_PARTIAL_DATA={"schema":1,"snapshots":[{"id":"2026-12-14T18:15:30-03:00","date":"2026-12-14","collectedAt":"2026-12-14T18:15:30-03:00","hours":"00:00 - 18:00","lyPeriod":"15/12/2025 - 15/12/2025","rows":[{"code":"24064","name":"AIMORES","sup":"LEIDI","rawCodes":["24064"],"revenueLY":10393.98,"revenue":7649.75,"ticketsLY":32,"tickets":27,"itemsLY":205,"items":161,"targetStore":7099.67,"targetOmni":77.02,"target":7176.69},{"code":"25236","name":"OLEGARIO","sup":"LEIDI","rawCodes":["25236"],"revenueLY":14162.68,"revenue":11823.22,"ticketsLY":63,"tickets":62,"itemsLY":205,"items":203,"targetStore":14202.04,"targetOmni":312.89,"target":14514.93},{"code":"23435","name":"CARATINGA RAUL SOARES","sup":"LEIDI","rawCodes":["23435"],"revenueLY":6995.51,"revenue":6646.65,"ticketsLY":46,"tickets":42,"itemsLY":107,"items":123,"targetStore":11265.85,"targetOmni":306.91,"target":11572.76},{"code":"23434","name":"INHAPIM","sup":"LEIDI","rawCodes":["23434"],"revenueLY":6262.46,"revenue":2501.33,"ticketsLY":36,"tickets":17,"itemsLY":114,"items":49,"targetStore":7390.26,"targetOmni":0,"target":7390.26},{"code":"22553","name":"IPANEMA","sup":"LEIDI","rawCodes":["22553"],"revenueLY":7269.85,"revenue":4118.07,"ticketsLY":30,"tickets":20,"itemsLY":114,"items":58,"targetStore":7982.25,"targetOmni":62.4,"target":8044.65},{"code":"22552","name":"RAUL SOARES","sup":"LEIDI","rawCodes":["22552"],"revenueLY":2886.8,"revenue":4569.78,"ticketsLY":18,"tickets":23,"itemsLY":47,"items":73,"targetStore":5764.69,"targetOmni":91.83,"target":5856.52},{"code":"21480","name":"ALAMEDA","sup":"CANTIERI","rawCodes":["21480"],"revenueLY":5666.39,"revenue":5553.19,"ticketsLY":26,"tickets":36,"itemsLY":100,"items":105,"targetStore":8560.62,"targetOmni":314.94,"target":8875.56},{"code":"23317","name":"BARROSO","sup":"CANTIERI","rawCodes":["23317"],"revenueLY":4517.73,"revenue":5237.21,"ticketsLY":22,"tickets":27,"itemsLY":101,"items":83,"targetStore":5713.82,"targetOmni":80.35,"target":5794.17},{"code":"23316","name":"CARANDAI","sup":"CANTIERI","rawCodes":["23316"],"revenueLY":10243.47,"revenue":8297.24,"ticketsLY":53,"tickets":44,"itemsLY":178,"items":141,"targetStore":8743.63,"targetOmni":66.81,"target":8810.44},{"code":"21478","name":"CARREFOUR MG","sup":"CANTIERI","rawCodes":["21478"],"revenueLY":6314,"revenue":2828.85,"ticketsLY":30,"tickets":21,"itemsLY":103,"items":67,"targetStore":9125.19,"targetOmni":195.78,"target":9320.97},{"code":"21477","name":"HALFELD","sup":"CANTIERI","rawCodes":["21477"],"revenueLY":30361.97,"revenue":27049.14,"ticketsLY":193,"tickets":187,"itemsLY":497,"items":437,"targetStore":28295.85,"targetOmni":1392.34,"target":29688.19},{"code":"21468","name":"INDEPENDENCIA","sup":"CANTIERI","rawCodes":["21468"],"revenueLY":12969.79,"revenue":14803.99,"ticketsLY":72,"tickets":68,"itemsLY":211,"items":243,"targetStore":19545.47,"targetOmni":467.98,"target":20013.45},{"code":"21482","name":"JARDIM NORTE","sup":"CANTIERI","rawCodes":["21482"],"revenueLY":10268.74,"revenue":12392.17,"ticketsLY":56,"tickets":65,"itemsLY":157,"items":211,"targetStore":21642.91,"targetOmni":702.73,"target":22345.65},{"code":"21481","name":"MARECHAL","sup":"CANTIERI","rawCodes":["21481"],"revenueLY":23102.46,"revenue":21271.27,"ticketsLY":134,"tickets":105,"itemsLY":388,"items":333,"targetStore":21058.82,"targetOmni":622.77,"target":21681.58},{"code":"21476","name":"MISTER","sup":"CANTIERI","rawCodes":["21476"],"revenueLY":14614.95,"revenue":8750.54,"ticketsLY":80,"tickets":71,"itemsLY":273,"items":212,"targetStore":13531.29,"targetOmni":583.76,"target":14115.04},{"code":"23295","name":"ST DUMONT","sup":"CANTIERI","rawCodes":["23295"],"revenueLY":8610.79,"revenue":10550.36,"ticketsLY":56,"tickets":72,"itemsLY":130,"items":219,"targetStore":12099.74,"targetOmni":199.01,"target":12298.75},{"code":"21479","name":"ST CRUZ","sup":"CANTIERI","rawCodes":["21479"],"revenueLY":10126.09,"revenue":8918.76,"ticketsLY":48,"tickets":53,"itemsLY":158,"items":155,"targetStore":9057.04,"targetOmni":392.44,"target":9449.48},{"code":"25182","name":"VALENCA","sup":"CANTIERI","rawCodes":["25182"],"revenueLY":0,"revenue":11332.59,"ticketsLY":0,"tickets":68,"itemsLY":0,"items":204,"targetStore":11261.48,"targetOmni":174.09,"target":11435.57},{"code":"21484","name":"GALERIA 3R","sup":"MAFORTES","rawCodes":["25321"],"revenueLY":11139,"revenue":8718.43,"ticketsLY":57,"tickets":58,"itemsLY":198,"items":143,"targetStore":10176.4,"targetOmni":338.4,"target":10514.8},{"code":"21486","name":"QUIOSQUE 3 RIOS","sup":"MAFORTES","rawCodes":["21486"],"revenueLY":4905.09,"revenue":7208.72,"ticketsLY":33,"tickets":39,"itemsLY":87,"items":116,"targetStore":7640.36,"targetOmni":230.44,"target":7870.8},{"code":"22554","name":"ALEM PARAIBA","sup":"MAFORTES","rawCodes":["22554"],"revenueLY":6034.57,"revenue":6352.93,"ticketsLY":29,"tickets":37,"itemsLY":84,"items":115,"targetStore":8481.18,"targetOmni":232.16,"target":8713.34},{"code":"23452","name":"CARANGOLA","sup":"LEIDI","rawCodes":["23452"],"revenueLY":7049.68,"revenue":5821.8,"ticketsLY":38,"tickets":30,"itemsLY":100,"items":91,"targetStore":8205.86,"targetOmni":73.69,"target":8279.55},{"code":"23451","name":"ESPERA FELIZ","sup":"LEIDI","rawCodes":["23451"],"revenueLY":6563.03,"revenue":7615.61,"ticketsLY":36,"tickets":41,"itemsLY":87,"items":105,"targetStore":6778.23,"targetOmni":74.28,"target":6852.51},{"code":"22586","name":"LEOPOLDINA","sup":"MAFORTES","rawCodes":["22586"],"revenueLY":5681.68,"revenue":8119.35,"ticketsLY":33,"tickets":49,"itemsLY":93,"items":131,"targetStore":7393.39,"targetOmni":202.31,"target":7595.71},{"code":"22562","name":"MANHUACU","sup":"LEIDI","rawCodes":["22562"],"revenueLY":17551.94,"revenue":12662.41,"ticketsLY":97,"tickets":73,"itemsLY":233,"items":214,"targetStore":18758.92,"targetOmni":584.7,"target":19343.62},{"code":"22561","name":"MANHUMIRIM","sup":"LEIDI","rawCodes":["22561"],"revenueLY":3773.9,"revenue":4197.44,"ticketsLY":27,"tickets":22,"itemsLY":59,"items":63,"targetStore":8117,"targetOmni":88.08,"target":8205.08},{"code":"20902","name":"CALCADAO","sup":"ALINE","rawCodes":["20902"],"revenueLY":15892.25,"revenue":11762.52,"ticketsLY":78,"tickets":78,"itemsLY":221,"items":220,"targetStore":13546.88,"targetOmni":0,"target":13546.88},{"code":"24128","name":"GUANABARA CAMPINHO","sup":"ALINE","rawCodes":["24128"],"revenueLY":4220.56,"revenue":3347.67,"ticketsLY":21,"tickets":27,"itemsLY":63,"items":76,"targetStore":6042.58,"targetOmni":0,"target":6042.58},{"code":"20786","name":"MERCADAO","sup":"ALINE","rawCodes":["20786"],"revenueLY":4642.25,"revenue":4828.83,"ticketsLY":36,"tickets":30,"itemsLY":82,"items":82,"targetStore":6875.59,"targetOmni":290,"target":7165.58},{"code":"20460","name":"NORTE 1","sup":"ALINE","rawCodes":["20460"],"revenueLY":16815.93,"revenue":8373.59,"ticketsLY":115,"tickets":59,"itemsLY":251,"items":145,"targetStore":19895.12,"targetOmni":1709.14,"target":21604.27},{"code":"20502","name":"NORTE 2","sup":"ALINE","rawCodes":["20502"],"revenueLY":27434.22,"revenue":25180.72,"ticketsLY":154,"tickets":128,"itemsLY":390,"items":382,"targetStore":34817.94,"targetOmni":1535.91,"target":36353.85},{"code":"20738","name":"POLO 1","sup":"ALINE","rawCodes":["20738"],"revenueLY":15816.42,"revenue":10317.53,"ticketsLY":89,"tickets":60,"itemsLY":234,"items":164,"targetStore":12513.04,"targetOmni":547.44,"target":13060.47},{"code":"910595","name":"QDB","sup":"ALINE","rawCodes":["910595"],"revenueLY":3901.14,"revenue":2920.29,"ticketsLY":38,"tickets":28,"itemsLY":103,"items":63,"targetStore":5525.73,"targetOmni":122.91,"target":5648.63},{"code":"20739","name":"SHOP MADUREIRA","sup":"ALINE","rawCodes":["20739"],"revenueLY":16183.87,"revenue":12512.16,"ticketsLY":90,"tickets":72,"itemsLY":265,"items":211,"targetStore":20729.73,"targetOmni":1017.84,"target":21747.56},{"code":"20782","name":"SULACAP","sup":"ALINE","rawCodes":["20782"],"revenueLY":9907.91,"revenue":8349.4,"ticketsLY":55,"tickets":59,"itemsLY":205,"items":167,"targetStore":18042.39,"targetOmni":1017.4,"target":19059.79},{"code":"21070","name":"VALQUEIRE","sup":"ALINE","rawCodes":["21070"],"revenueLY":6606.09,"revenue":9519.88,"ticketsLY":52,"tickets":52,"itemsLY":119,"items":159,"targetStore":10577.82,"targetOmni":497.15,"target":11074.97},{"code":"20025","name":"ALCANTARA","sup":"MIRELE","rawCodes":["20025"],"revenueLY":25815.4,"revenue":17408.38,"ticketsLY":132,"tickets":97,"itemsLY":326,"items":356,"targetStore":23349.62,"targetOmni":0,"target":23349.62},{"code":"19837","name":"CARREFOUR RJ","sup":"MIRELE","rawCodes":["19837"],"revenueLY":2836.53,"revenue":3304.06,"ticketsLY":16,"tickets":24,"itemsLY":50,"items":70,"targetStore":6709.63,"targetOmni":410.5,"target":7120.13},{"code":"19847","name":"GUANABARA","sup":"MIRELE","rawCodes":["19847"],"revenueLY":8208.97,"revenue":5921.04,"ticketsLY":37,"tickets":37,"itemsLY":139,"items":128,"targetStore":10968.28,"targetOmni":618.23,"target":11586.5},{"code":"25262","name":"RODO 2","sup":"MIRELE","rawCodes":["25262"],"revenueLY":0,"revenue":5141.75,"ticketsLY":0,"tickets":37,"itemsLY":0,"items":104,"targetStore":0,"targetOmni":0,"target":0},{"code":"19836","name":"RODO","sup":"MIRELE","rawCodes":["19836"],"revenueLY":7939.62,"revenue":10210.9,"ticketsLY":61,"tickets":67,"itemsLY":131,"items":197,"targetStore":10264.55,"targetOmni":704.99,"target":10969.55},{"code":"19939","name":"SAO GONCALO SHOPPING","sup":"MIRELE","rawCodes":["19939"],"revenueLY":6903.53,"revenue":3316.36,"ticketsLY":35,"tickets":24,"itemsLY":117,"items":54,"targetStore":14921.34,"targetOmni":476.51,"target":15397.85},{"code":"19985","name":"PARTAGE","sup":"MIRELE","rawCodes":["19985"],"revenueLY":9961.76,"revenue":9550.53,"ticketsLY":63,"tickets":52,"itemsLY":159,"items":160,"targetStore":16810.88,"targetOmni":866.11,"target":17676.99}],"officialTotals":{"revenueLY":430553,"revenue":386956.41,"ticketsLY":2417,"tickets":2288,"itemsLY":6884,"items":6793,"target":547165.3},"sources":{"target":{"file":"20261214_ReceitaCanalLoja_Performance_por_PDV_d9276a5ebbc9.xlsx","sha256":"91db3e913d8cb7a0976f74afd4b144682341a0cce344e3b4a9135992ba12996c","filters":{"FILTRO":"SELEÇÃO","TIPO DE RECEITA":"Receita GMV + Omni","PERÍODO ATUAL":"14/12/2026 - 14/12/2026","PERÍODO ANTERIOR":"15/12/2025 - 15/12/2025","CP":"19825","PDV":"-","CANAL":"LOJ","UN. DE NEGÓCIO":"-"}},"indicators":{"file":"20261214_Loja_Indicadores_de_Loja_7554ddda0929.xlsx","sha256":"6dfe23b9a52896b99ad4b816f5b956ca64fb7dc39fde7e925cff16a1247ed057","filters":{"FILTRO":"SELEÇÃO","TIPO DE RECEITA":"Receita GMV","PERÍODO ATUAL":"14/12/2026 - 14/12/2026","PERÍODO ANTERIOR":"15/12/2025 - 15/12/2025","HORÁRIO":"00:00 - 18:00","CP":"19825","PDV":"-","CANAL":"LOJ","UN. DE NEGÓCIO":"-"}}},"scopeNote":"Venda atual = Receita GMV da aba PDV. Meta PEF diária = TOTAL (Loja + Clique e Retire) da receita GMV + Omni. Bases dos dois arquivos mantidas como solicitadas; o arquivo de indicadores não fornece um total GMV + Omni separado. Fluxo aqui significa boletos, não visitantes. Horário é a faixa informada no arquivo, não uma garantia de sincronização ao minuto."}]};
+/* Intraday PEF: independent snapshots; ratios recomputed from additive bases. */
+(function pefPartialModule(){
+ 'use strict';
+ const valid=x=>typeof x==='number'&&Number.isFinite(x),ratio=(a,b)=>valid(a)&&valid(b)&&b>0?a/b:null;
+ const variation=(a,b)=>{const r=ratio(a,b);return valid(r)?r-1:null;};
+ function aggregate(rows){
+  const result={stores:rows.length};
+  for(const k of ['revenue','revenueLY','tickets','ticketsLY','items','itemsLY','target','targetStore','targetOmni']){
+   const values=rows.map(r=>r[k]);result[k]=values.length&&values.every(valid)?values.reduce((a,b)=>a+b,0):null;
+  }
+  result.ticket=ratio(result.revenue,result.tickets);result.ticketLY=ratio(result.revenueLY,result.ticketsLY);
+  result.pa=ratio(result.items,result.tickets);result.paLY=ratio(result.itemsLY,result.ticketsLY);
+  result.price=ratio(result.revenue,result.items);result.priceLY=ratio(result.revenueLY,result.itemsLY);
+  result.attainment=ratio(result.revenue,result.target);
+  result.remaining=valid(result.target)&&result.target>0&&valid(result.revenue)?Math.max(0,result.target-result.revenue):null;
+  result.balance=valid(result.target)&&result.target>0&&valid(result.revenue)?result.revenue-result.target:null;
+  for(const k of ['revenue','tickets','ticket','pa','price'])result[k+'Variation']=variation(result[k],result[k+'LY']);
+  return result;
+ }
+ const core={aggregate,ratio,variation};if(typeof module!=='undefined'&&module.exports)module.exports=core;
+ if(typeof document==='undefined'||typeof PEF_PARTIAL_DATA==='undefined')return;
+ const snapshots=PEF_PARTIAL_DATA.snapshots;if(!snapshots?.length)return;
+ const q=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}),nf=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}),pct=new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1});
+ const fmt=(n,t)=>!valid(n)?'—':(t==='money'?money:t==='pct'?pct:nf).format(n),date=s=>s.split('-').reverse().join('/');
+ const at=s=>new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}).format(new Date(s));
+ let snapshot=snapshots[snapshots.length-1],sup='',store='',sort='attainment',desc=true;
+ const nav=document.querySelector('.cm-nav-group nav');if(!nav)return;
+ const button=document.createElement('button');button.type='button';button.id='ppNav';button.textContent='Parcial PEF';nav.appendChild(button);
+ const view=document.createElement('section');view.id='view-pef-partial';view.hidden=true;
+ view.innerHTML='<section class="card"><p class="eyebrow">Resultado do dia</p><h2>Parcial de faturamento · PEF</h2><p class="pp-note">Meta do dia inteiro e indicadores do período de horas exportado pela Extranet.</p><div class="pp-filters"><label>Consulta<select id="ppSnapshot"></select></label><label>Supervisora<select id="ppSupervisor"></select></label><label>Loja<select id="ppStore"></select></label><button type="button" id="ppReset">Ver rede</button></div><p id="ppSource" class="pp-note"></p></section><div id="ppKpis" class="pp-kpis"></div><section class="card"><div class="pp-head"><div><p class="eyebrow">Comparação entre supervisões</p><h3>Faturamento e meta diária</h3></div><button id="ppExportSup" type="button">Exportar Excel</button></div><p class="pp-note">Atingimento é venda atual ÷ meta diária; não representa atraso ou adiantamento em relação à hora.</p><div id="ppSupTable" class="pp-table-wrap"></div></section><section class="card"><div class="pp-head"><div><p class="eyebrow">Loja a loja</p><h3>Indicadores versus LY</h3></div><button id="ppExportStores" type="button">Exportar Excel</button></div><p class="pp-note">Clique nos títulos para classificar. Selecione uma supervisora no quadro acima para filtrar suas lojas.</p><div id="ppStoreTable" class="pp-table-wrap"></div><p id="ppExportStatus" class="pp-status" role="status"></p></section><section class="card"><h3>Pontos de atenção</h3><div id="ppAlerts" class="pp-alerts"></div></section><section class="card"><details><summary>Fontes e regras desta parcial</summary><div id="ppMethod" class="pp-note"></div></details></section>';
+ const main=document.querySelector('main.wrap'),footer=main.querySelector('footer');if(footer)main.insertBefore(view,footer);else main.appendChild(view);
+ const cols=[['revenue','Venda atual GMV','money'],['target','Meta PEF diária','money'],['attainment','Atingimento PEF','pct'],['remaining','Falta para PEF','money'],['revenueLY','Venda LY','money'],['revenueVariation','Var. venda vs. LY','pct'],['tickets','Fluxo · boletos','num'],['ticketsLY','Boletos LY','num'],['ticketsVariation','Var. boletos','pct'],['ticket','Boleto médio','money'],['ticketLY','Boleto médio LY','money'],['ticketVariation','Var. boleto médio','pct'],['pa','Itens por boleto','num'],['paLY','Itens por boleto LY','num'],['paVariation','Var. itens/bol.','pct'],['price','Preço médio','money'],['priceLY','Preço médio LY','money'],['priceVariation','Var. preço médio','pct']];
+ const selected=()=>snapshot.rows.filter(r=>(!sup||r.sup===sup)&&(!store||r.code===store));
+ function options(){
+  q('ppSupervisor').innerHTML='<option value="">Todas as supervisoras</option>'+[...new Set(snapshot.rows.map(r=>r.sup))].sort().map(s=>'<option '+(s===sup?'selected':'')+'>'+esc(s)+'</option>').join('');
+  const a=snapshot.rows.filter(r=>!sup||r.sup===sup);if(!a.some(r=>r.code===store))store='';
+  q('ppStore').innerHTML='<option value="">Todas as lojas</option>'+a.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(r=>'<option value="'+r.code+'" '+(r.code===store?'selected':'')+'>'+esc(r.name)+'</option>').join('');
+ }
+ function table(rows,type){
+  return '<table class="pp-table"><thead><tr><th>'+(type==='sup'?'Supervisora':'Supervisora / loja')+'</th>'+cols.map(([k,n])=>'<th><button type="button" data-pp-sort="'+k+'">'+esc(n)+(sort===k?(desc?' ↓':' ↑'):' ↕')+'</button></th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+(type==='sup'?'<button class="cm-supervisor-link" type="button" data-pp-sup="'+esc(r.label)+'">'+esc(r.label)+'</button><small>'+r.stores+' lojas</small>':'<small>'+esc(r.sup)+' · PDV '+esc(r.code)+'</small>'+esc(r.name))+ '</td>'+cols.map(([k,,f])=>'<td data-v="'+(valid(r[k])?r[k]:'')+'" class="'+(k.endsWith('Variation')&&valid(r[k])?(r[k]>=0?'pp-good':'pp-bad'):'')+'">'+fmt(r[k],f)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+ }
+ const order=rows=>rows.sort((a,b)=>!valid(a[sort])?1:!valid(b[sort])?-1:(desc?-1:1)*(a[sort]-b[sort]));
+ function render(){
+  const rows=selected(),t=aggregate(rows),label=store?rows[0]?.name:sup||'Rede consolidada';
+  q('ppSource').textContent=date(snapshot.date)+' · '+label+' · '+rows.length+' de '+snapshot.rows.length+' lojas · faixa do portal: '+snapshot.hours+' · LY: '+snapshot.lyPeriod+' · exportado em '+at(snapshot.collectedAt)+' (Brasília).';
+  const card=(title,n,f,sub,extra='')=>'<article><span>'+title+'</span><strong>'+fmt(n,f)+'</strong><small>'+sub+'</small>'+extra+'</article>';
+  q('ppKpis').innerHTML=card('Venda atual GMV',t.revenue,'money','LY: '+fmt(t.revenueLY,'money')+' · variação: '+fmt(t.revenueVariation,'pct'))+card('Meta PEF diária',t.target,'money','Meta Loja: '+fmt(t.targetStore,'money')+' + Clique e Retire: '+fmt(t.targetOmni,'money'))+card('Falta para a meta',t.remaining,'money','Atingimento: '+fmt(t.attainment,'pct')+(valid(t.balance)&&t.balance>0?' · excedente: '+fmt(t.balance,'money'):''),'<div class="pp-progress"><i style="width:'+Math.min(100,Math.max(0,(t.attainment||0)*100))+'%"></i></div>')+card('Fluxo · quantidade de boletos',t.tickets,'num','LY: '+fmt(t.ticketsLY,'num')+' · variação: '+fmt(t.ticketsVariation,'pct'))+card('Boleto médio atual',t.ticket,'money','LY: '+fmt(t.ticketLY,'money')+' · variação: '+fmt(t.ticketVariation,'pct'))+card('Itens por boleto atual',t.pa,'num','LY: '+fmt(t.paLY,'num')+' · variação: '+fmt(t.paVariation,'pct'))+card('Preço médio atual',t.price,'money','LY: '+fmt(t.priceLY,'money')+' · variação: '+fmt(t.priceVariation,'pct'));
+  const groups=[...new Set(rows.map(r=>r.sup))].map(s=>({label:s,...aggregate(rows.filter(r=>r.sup===s))}));
+  q('ppSupTable').innerHTML=table(order(groups),'sup');q('ppStoreTable').innerHTML=table(order(rows.map(r=>({...r,...aggregate([r])}))),'store');
+  const below=rows.filter(r=>valid(r.target)&&r.target>0&&valid(r.revenue)&&r.revenue<r.target).length,falls=rows.filter(r=>valid(r.revenue)&&valid(r.revenueLY)&&r.revenueLY>0&&r.revenue<r.revenueLY).length,missingLY=rows.filter(r=>!valid(r.revenueLY)||r.revenueLY<=0).length,noMeta=rows.filter(r=>!valid(r.target)||r.target<=0);
+  q('ppAlerts').innerHTML='<p><strong>'+below+' lojas ainda abaixo da meta diária.</strong> O dia está em andamento; o relatório não contém uma curva horária da meta para avaliar o ritmo esperado.</p>'+(noMeta.length?'<p><strong>'+noMeta.length+' loja(s) sem meta PEF positiva: '+noMeta.map(r=>esc(r.name)).join(', ')+'.</strong> Atingimento, falta e excedente dessas lojas ficam em branco. Sua venda permanece no consolidado.</p>':'')+'<p><strong>'+falls+' lojas com venda abaixo de LY no recorte exportado.</strong> '+missingLY+' lojas sem base positiva de venda LY; a variação dessas lojas fica em branco.</p><p>'+esc(snapshot.scopeNote)+'</p>';
+  q('ppMethod').innerHTML='<p><strong>Meta:</strong> '+esc(snapshot.sources.target.file)+' · aba PERFORMANCE POR PDV, coluna S (TOTAL / META PEF). Não soma o TOTAL novamente às colunas Loja e Clique e Retire. Cada UN/PDV entra uma vez.</p><p><strong>Indicadores:</strong> '+esc(snapshot.sources.indicators.file)+' · aba PDV. GMV atual C, LY B; boletos atuais F e LY E; peças atuais L e LY K. Boleto médio = receita / boletos; itens por boleto = peças / boletos; preço médio = receita / peças. Rede e supervisões usam somas antes da divisão. Variação = atual / LY − 1. Sem denominador positivo, mostra —.</p><p>'+esc(snapshot.scopeNote)+'</p><p>LY segue o calendário varejo exportado pelo portal. Cada consulta é uma fotografia independente; consultas horárias nunca são somadas. A faixa horária é a declarada em FILTROS; a atualização exibida pelo portal não garante sincronização em tempo real. Galeria 3R: 25321 agrupado em 21484. Cadastro de supervisões aplicado a partir da base comercial atual.</p>';
+ }
+ function activate(){
+  document.querySelectorAll('main.wrap > [id^="view-"]').forEach(el=>{el.hidden=el!==view;});q('actionDateFilter').hidden=true;q('noteMain').hidden=true;
+  document.querySelectorAll('#actionSidebar button.on, #actionSidebar [aria-current="page"]').forEach(b=>{b.classList.remove('on');b.removeAttribute('aria-current');});button.classList.add('on');button.setAttribute('aria-current','page');
+  q('actionTrail').textContent='Análise comercial / Parcial PEF';q('actionHeading').textContent='Parcial comercial · PEF';q('actionSubheading').textContent='Faturamento do dia, meta e indicadores versus LY';q('actionUpdated').textContent=at(snapshot.collectedAt);document.querySelector('.action-context .eyebrow').firstChild.textContent='Gestão / ';
+  history.replaceState(null,'','#comercial-parcial');render();if(matchMedia('(max-width:900px)').matches&&!document.body.classList.contains('nav-collapsed'))q('actionNavToggle').click();
+ }
+ button.addEventListener('click',activate);
+ document.querySelector('#actionSidebar').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b!==button&&b!==q('actionNavToggle')&&!b.closest('summary')){view.hidden=true;button.classList.remove('on');button.removeAttribute('aria-current');}});
+ q('ppSnapshot').innerHTML=snapshots.slice().reverse().map(s=>'<option value="'+esc(s.id)+'">'+date(s.date)+' · '+esc(s.hours)+' · '+at(s.collectedAt)+'</option>').join('');
+ q('ppSnapshot').addEventListener('change',e=>{snapshot=snapshots.find(s=>s.id===e.target.value);options();render();q('actionUpdated').textContent=at(snapshot.collectedAt);});
+ q('ppSupervisor').addEventListener('change',e=>{sup=e.target.value;store='';options();render();});q('ppStore').addEventListener('change',e=>{store=e.target.value;render();});q('ppReset').addEventListener('click',()=>{sup='';store='';options();render();});
+ for(const id of ['ppSupTable','ppStoreTable'])q(id).addEventListener('click',e=>{const b=e.target.closest('[data-pp-sort]'),s=e.target.closest('[data-pp-sup]');if(!b&&!s)return;e.stopPropagation();if(b){desc=sort===b.dataset.ppSort?!desc:true;sort=b.dataset.ppSort;}else{sup=s.dataset.ppSup;store='';options();}render();});
+ async function exportRows(group){
+  q('ppExportStatus').textContent='Preparando arquivo…';
+  try{const r=selected(),rows=group?[...new Set(r.map(x=>x.sup))].map(s=>({sup:s,name:'TOTAL DA SUPERVISÃO',code:'',...aggregate(r.filter(x=>x.sup===s))})):r.map(x=>({...x,...aggregate([x])}));
+   const spec={base:'parcial-pef_'+snapshot.date+'_'+(sup||'rede')+'_'+(group?'supervisoras':'lojas'),periodo:snapshot.hours,sheets:[{name:'Parcial PEF',head:['Supervisora','Loja','PDV',...cols.map(c=>c[1])],rows:rows.map(r=>[r.sup,r.name,r.code,...cols.map(c=>r[c[0]])]),money:cols.flatMap((c,i)=>c[2]==='money'?[i+3]:[]),pct:cols.flatMap((c,i)=>c[2]==='pct'?[i+3]:[])},{name:'Fonte e regras',head:['Campo','Informação'],rows:[['Dia',date(snapshot.date)],['Faixa do portal',snapshot.hours],['Consulta',at(snapshot.collectedAt)],['LY',snapshot.lyPeriod],['Meta',snapshot.sources.target.file],['Indicadores',snapshot.sources.indicators.file],['Bases',snapshot.scopeNote],['Consolidação','Razões calculadas pelas somas; não somar fotografias horárias']]}]};
+   await (await claude.use('downloads')).save(sheetFile(spec));q('ppExportStatus').textContent='Arquivo preparado para download.';
+  }catch(e){q('ppExportStatus').textContent='Não foi possível exportar: '+e.message;}
+ }
+ q('ppExportSup').addEventListener('click',()=>exportRows(true));q('ppExportStores').addEventListener('click',()=>exportRows(false));
+ options();render();if(location.hash==='#comercial-parcial')activate();
+})();
+
+/* PEF_PARTIAL_JS_END */
 
 </script>
 
