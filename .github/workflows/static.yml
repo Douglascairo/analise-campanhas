@@ -38,9 +38,6 @@ jobs:
         with:
           # Upload entire repository
           path: '.'
-      # The artifact can exist in the REST API before the deployment service lists it.
-      - name: Allow artifact metadata to propagate
-        run: sleep 20
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
