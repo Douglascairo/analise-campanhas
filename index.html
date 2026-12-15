@@ -1745,7 +1745,7 @@ function renderPB(){
 }
 /* ---- Linha do tempo (todos os dias, independente do filtro) ---- */
 let DAYS = SLD;   // linha do tempo da Sacola/Lily (congeladas) ; na Sacola C16 = dias do ciclo 16
-const SUPCOL = {CANTIERI:'#1aa3e8',ALINE:'#d99a24',MAFORTES:'#2fb36f',LEIDI:'#ec6a4d',MIRELE:'#9b84ff','-':'#8aa0b0'};
+const SUPCOL = {CANTIERI:'#1aa3e8',ALINE:'#d99a24',DOUGLAS:'#2fb36f',LEIDI:'#ec6a4d',MIRELE:'#9b84ff','-':'#8aa0b0'};
 const supList = RAW.sup_order.concat([...new Set(RAW.lojas.map(l=>l.superv||'-'))].filter(s=>!RAW.sup_order.includes(s)));
 const MONEY={cv:1,lv:1,w:1}, PCSM={cq:1};
 const fmtM = (m,v)=> MONEY[m]? brl0(v) : PCSM[m]? pcs(v) : int(v);
