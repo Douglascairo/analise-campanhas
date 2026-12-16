@@ -914,6 +914,15 @@ html.dl-ok .xbtn{display:inline-flex}
 
 
 
+
+
+
+
+
+
+
+
+
 /* ACTION_LAYOUT_START */
 /* Controle de ações — navegação e calendário, sem alterar os dados. */
 body{margin:0;--nav-width:248px}
@@ -3707,6 +3716,15 @@ renderOUI(); renderRouge();
 
 
 
+
+
+
+
+
+
+
+
+
 /* ACTION_UI_START */
 /* Progressive enhancement: keeps existing calculations and export handlers. */
 (function refineActionDashboard(){
@@ -4324,7 +4342,7 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
  const turnoverPanel=document.createElement('div');
  turnoverPanel.innerHTML=block('nxTurnoverTable','Giro de kits e combos','Use os filtros gerais de supervisora, loja, recorte e período. Kits: unidades vendidas e saldo do SKU. Combos: conjuntos completos vendidos e capacidade de montagem por loja.','<p id="nxTurnoverNote"></p><details><summary>Como ler o giro?</summary><p>Base aparente = saída medida + disponibilidade no saldo informado. Saída sobre base aparente = saída / (saída + disponibilidade). Este percentual é uma aproximação de escoamento, não o giro contábil nem o estoque inicial: entradas, trocas e transferências podem alterar o saldo. Média diária = saída / dias corridos. Cobertura = disponibilidade / média diária. Trânsito não entra no saldo disponível.</p><p>Combo usa o menor saldo dos componentes dentro de cada loja, respeitando as quantidades da composição. A capacidade é independente por combo: não some capacidades de combos que disputam os mesmos componentes. Saídas avulsas dos componentes não representam combos vendidos. Saldo ausente permanece em branco.</p></details>');
  q('nxKpis').after(turnoverPanel);
- const giroTools=document.createElement('div');giroTools.className='nx-pdf-tools';giroTools.innerHTML='<label>Supervisora para o PDF<select id="nxTurnoverPdfSup"><option value="">Selecione a supervisora</option>'+[...new Set(D.stores.map(s=>s.sup))].sort().map(s=>'<option>'+esc(s)+'</option>').join('')+'</select></label><button type="button" id="nxTurnoverPdf">PDF por supervisora · com lojas</button>';
+ const giroTools=document.createElement('div');giroTools.className='nx-pdf-tools';giroTools.innerHTML='<label>Supervisora para o PDF<select id="nxTurnoverPdfSup"><option value="">Selecione a supervisora</option>'+[...new Set(D.stores.map(s=>s.sup))].sort().map(s=>'<option>'+esc(s)+'</option>').join('')+'</select></label><button type="button" id="nxTurnoverPdf">Baixar PDFs por loja (.zip)</button>';
  const giroStatus=document.createElement('p');giroStatus.id='nxTurnoverPdfStatus';giroStatus.setAttribute('role','status');giroStatus.setAttribute('aria-live','polite');turnoverPanel.querySelector('.nx-section-title').after(giroTools,giroStatus);
  const rankingPanel=document.createElement('div');rankingPanel.innerHTML=block('nxRankingTable','Ranking de kits e combos · venda e disponibilidade','Do maior faturamento ao menor. Saldo atual já considera as movimentações do estoque importado; não subtraímos novamente as vendas. Combos montáveis são calculados em cada loja antes da soma.','<div class="nx-fields"><label>Supervisora<select id="nxRankSup" aria-label="Supervisora do ranking"><option value="">Toda a rede</option></select></label><label>Loja da supervisora<select id="nxRankStore" aria-label="Loja do ranking"></select></label><label>Tipo<select id="nxRankType" aria-label="Tipo do ranking"><option value="kits">Kits prontos</option><option value="combos">Combos completos</option></select></label></div><p id="nxRankBase"></p>');q('nxSupTable').closest('section').before(rankingPanel.firstElementChild);
  q('nxRankSup').innerHTML+=[...new Set(D.stores.map(s=>s.sup))].sort().map(s=>'<option>'+esc(s)+'</option>').join('');
@@ -4445,14 +4463,15 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
     q('nxTurnoverPdf').disabled=true;
     try{
      const through=[filters.to,iso(D.stockReference),D.through].sort()[0];
-     const selectedStore=D.stores.find(s=>s.code===filters.store);
-     const scope=D.stores.filter(s=>s.sup===sup&&(!selectedStore||selectedStore.sup!==sup||s.code===selectedStore.code));
+     const scope=D.stores.filter(s=>s.sup===sup);
      const state=sorts.nxTurnoverTable||{key:'stock',desc:true};
      const stores=scope.map(s=>({...s,rows:turnoverRows(D,{...filters,sup,store:s.code}).filter(r=>r.stock!==0).sort((a,b)=>{if(a.kind!==b.kind)return a.kind==='Kit pronto'?-1:1;const x=a[state.key],y=b[state.key];if(x==null)return y==null?0:1;if(y==null)return -1;return (typeof x==='number'?x-y:String(x).localeCompare(String(y),'pt-BR'))*(state.desc?-1:1);})}));
-     q('nxTurnoverPdfStatus').textContent='Preparando PDF de '+sup+'…';await loadJsPDF();
-     const bytes=window.NatalTurnoverPDF.create(window.jspdf.jsPDF,{sup,period:date(filters.from)+' a '+date(through),stock:D.stockReference,exported:D.stockExport,group:D.groups[filters.group],channel:q('nxChannel').selectedOptions[0].textContent},stores);
-     await(await claude.use('downloads')).save({filename:'Natal2026_Giro_'+sup+'_'+filters.from+'_'+through+'.pdf',data:new Blob([bytes],{type:'application/pdf'})});
-     q('nxTurnoverPdfStatus').textContent='PDF exportado com '+stores.length+' lojas da supervisão.';
+     q('nxTurnoverPdfStatus').textContent='Preparando '+stores.length+' PDFs por loja de '+sup+'…';await loadJsPDF();
+     const slug=s=>s.normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-zA-Z0-9]+/g,'_');
+     const meta={sup,period:date(filters.from)+' a '+date(through),stock:D.stockReference,exported:D.stockExport,group:D.groups[filters.group],channel:q('nxChannel').selectedOptions[0].textContent};
+     const files=stores.map(store=>({name:'Natal2026_Giro_'+slug(sup)+'_'+slug(store.name)+'_'+store.code+'.pdf',data:window.NatalTurnoverPDF.create(window.jspdf.jsPDF,meta,[store])}));
+     await(await claude.use('downloads')).save({filename:'Natal2026_Giro_PDFs_por_loja_'+slug(sup)+'_'+filters.from+'_'+through+'.zip',data:new Blob([window.NatalStorePDF.zip(files)],{type:'application/zip'})});
+     q('nxTurnoverPdfStatus').textContent=files.length+' PDFs separados por loja exportados no ZIP, com todas as lojas de '+sup+'.';
     }catch(err){q('nxTurnoverPdfStatus').textContent='Não foi possível exportar: '+err.message;}finally{q('nxTurnoverPdf').disabled=false;}
     return;
    }
