@@ -842,6 +842,15 @@ html.dl-ok .xbtn{display:inline-flex}
 
 
 
+
+
+
+
+
+
+
+
+
 /* ACTION_LAYOUT_START */
 /* Controle de ações — navegação e calendário, sem alterar os dados. */
 body{margin:0;--nav-width:248px}
@@ -3563,6 +3572,15 @@ renderOUI(); renderRouge();
 
 
 
+
+
+
+
+
+
+
+
+
 /* ACTION_UI_START */
 /* Progressive enhancement: keeps existing calculations and export handlers. */
 (function refineActionDashboard(){
@@ -4136,7 +4154,20 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
    const S=ownSupervisor?summarize(data,{...filters,sup:ownSupervisor,store:''}):R;
    return rows.map(r=>({...r,part:ratio(r.value,S.baseV),base:S.baseV,information:r.known+'/'+R.stores.length+' lojas'})).sort((a,b)=>b.value-a.value||b.units-a.units||a.id.localeCompare(b.id));
  }
- const core={salesRanking,summarize,qualifyCoupon,stockRisk,stockSum,bundleRows,transferRows,valid,ratio,eligible,indicatorTotals,networkComparison,comboLabel,comboCapacity,stockGroups};
+ function turnoverRows(data,filters={}){
+   const through=[filters.to||data.through,iso(data.stockReference),data.through].sort()[0];
+   const from=filters.from||data.start;
+   if(through<from)return [];
+   const periodDays=days(from,through)+1;
+   const kinds=filters.group==='kits'?['kits']:filters.group==='combos'?['combos']:['kits','combos'];
+   return kinds.flatMap(group=>salesRanking(data,{...filters,from,to:through,group}).map(r=>{
+     const stock=valid(r.stock)?Math.max(0,r.stock):null,base=valid(stock)?stock+r.units:null;
+     const daily=r.units/periodDays,coverage=valid(stock)&&daily>0?stock/daily:null;
+     return {...r,kind:group==='kits'?'Kit pronto':'Combo completo',through,periodDays,base,daily,coverage,turnover:valid(base)&&base>0?r.units/base:null,
+       status:!valid(stock)?'Saldo incompleto':r.units===0&&stock>0?'Sem saída medida':r.units>0&&stock===0?'Sem disponibilidade':r.units>0?'Com saída':'Sem saldo e sem saída'};
+   }));
+ }
+ const core={turnoverRows,salesRanking,summarize,qualifyCoupon,stockRisk,stockSum,bundleRows,transferRows,valid,ratio,eligible,indicatorTotals,networkComparison,comboLabel,comboCapacity,stockGroups};
  if(typeof module!=='undefined'&&module.exports)module.exports=core;
  if(typeof document==='undefined'||typeof NATAL_DATA==='undefined'||!document.body?.prepend||!document.getElementById('actionSidebar'))return;
  const D=NATAL_DATA,q=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -4153,6 +4184,9 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
  q('nxCompareMetric').innerHTML=Object.entries(compareMetrics).map(([k,m])=>'<option value="'+k+'">'+m[0]+'</option>').join('');q('nxCompareMetric').addEventListener('change',e=>{compareMetric=e.target.value;render();});
  const pairPanel=document.createElement('div');pairPanel.innerHTML=block('nxStockStoresTable','Alertas de estoque por loja','Combos agrupados por loja com todos os componentes, capacidade real e item limitante. O filtro escolhe o bloco; componentes de contexto permanecem visíveis. Kits prontos aparecem separados.','<div class="nx-pdf-tools"><label>Supervisora para os PDFs<select id="nxPdfSup" aria-label="Supervisora dos PDFs de Natal"><option value="">Selecione a supervisora</option></select></label><button type="button" id="nxPdfAll" data-nx-pdf-all disabled>Baixar PDFs por loja (.zip)</button></div><p id="nxPdfScope"></p><div id="nxPdfStores" class="nx-pdf-stores"></div><p id="nxPdfStatus" role="status"></p><p id="nxPairCount"></p><button id="nxPairMore" type="button" hidden>Mostrar mais 100 combinações</button>');q('nxSkuTable').closest('section').after(pairPanel.firstElementChild);
  q('nxPdfSup').innerHTML+=[...new Set(D.stores.map(s=>s.sup))].sort().map(v=>'<option>'+esc(v)+'</option>').join('');q('nxPdfSup').addEventListener('change',e=>{filters.sup=e.target.value;filters.store='';q('nxSup').value=filters.sup;storesOptions();drill='';limit=100;render();});
+ const turnoverPanel=document.createElement('div');
+ turnoverPanel.innerHTML=block('nxTurnoverTable','Giro de kits e combos','Use os filtros gerais de supervisora, loja, recorte e período. Kits: unidades vendidas e saldo do SKU. Combos: conjuntos completos vendidos e capacidade de montagem por loja.','<p id="nxTurnoverNote"></p><details><summary>Como ler o giro?</summary><p>Base aparente = saída medida + disponibilidade no saldo informado. Saída sobre base aparente = saída / (saída + disponibilidade). Este percentual é uma aproximação de escoamento, não o giro contábil nem o estoque inicial: entradas, trocas e transferências podem alterar o saldo. Média diária = saída / dias corridos. Cobertura = disponibilidade / média diária. Trânsito não entra no saldo disponível.</p><p>Combo usa o menor saldo dos componentes dentro de cada loja, respeitando as quantidades da composição. A capacidade é independente por combo: não some capacidades de combos que disputam os mesmos componentes. Saídas avulsas dos componentes não representam combos vendidos. Saldo ausente permanece em branco.</p></details>');
+ q('nxKpis').after(turnoverPanel);
  const rankingPanel=document.createElement('div');rankingPanel.innerHTML=block('nxRankingTable','Ranking de kits e combos · venda e disponibilidade','Do maior faturamento ao menor. Saldo atual já considera as movimentações do estoque importado; não subtraímos novamente as vendas. Combos montáveis são calculados em cada loja antes da soma.','<div class="nx-fields"><label>Supervisora<select id="nxRankSup" aria-label="Supervisora do ranking"><option value="">Toda a rede</option></select></label><label>Loja da supervisora<select id="nxRankStore" aria-label="Loja do ranking"></select></label><label>Tipo<select id="nxRankType" aria-label="Tipo do ranking"><option value="kits">Kits prontos</option><option value="combos">Combos completos</option></select></label></div><p id="nxRankBase"></p>');q('nxSupTable').closest('section').before(rankingPanel.firstElementChild);
  q('nxRankSup').innerHTML+=[...new Set(D.stores.map(s=>s.sup))].sort().map(s=>'<option>'+esc(s)+'</option>').join('');
  function rankStores(){q('nxRankStore').innerHTML='<option value="">Todas as lojas</option>'+D.stores.filter(s=>!rankSup||s.sup===rankSup).map(s=>'<option value="'+s.code+'">'+esc(s.name)+'</option>').join('');q('nxRankStore').value=rankStore;}
@@ -4199,7 +4233,13 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
    q('nxPairCount').textContent=visible.length+' de '+ordered.length+' blocos · '+flat.length+' linhas de componentes/kits. Excel e PDF incluem todos os blocos filtrados. Contexto acompanha o combo mesmo fora do filtro individual. Não some capacidades repetidas nas linhas; use Resumo de montagem.';
    q('nxPairMore').hidden=visible.length>=ordered.length;q('nxPairMore').textContent='Mostrar mais 100 blocos';
  }
+ function renderTurnover(){
+  const rows=turnoverRows(D,filters),through=rows[0]?.through;
+  q('nxTurnoverNote').textContent='Estoque: '+D.stockReference+' (exportado '+D.stockExport+'). '+(through?'Saídas usadas no giro: '+date(filters.from)+' a '+date(through)+'. ':'Sem período compatível com o saldo. ')+'Vendas posteriores à referência do saldo ficam fora deste cálculo. Os demais quadros seguem o período selecionado.';
+  table('nxTurnoverTable',[c('kind','Tipo'),c('id','SKU / combo'),c('name','Kit / combo'),c('discount','Desc. aplicado','pct'),c('units','Saída medida · kits/conjuntos','int'),c('value','Venda líquida','money'),c('stock','Saldo / combos montáveis','int'),c('information','Cobertura da informação'),c('base','Base aparente · saída + disponível','int'),c('turnover','Saída sobre base aparente','pct'),c('daily','Média diária','int'),c('coverage','Cobertura em dias','int'),c('status','Situação'),c('components','Componentes'),c('limiting','Item faltante / limitante')],rows,'turnover');
+ }
  function render(){
+   renderTurnover();
    const R=last=summarize(D,filters);if(filters.from>filters.to){q('nxError').textContent='A data inicial precisa ser anterior à final.';q('nxError').hidden=false;return;}q('nxError').hidden=true;
    renderRanking();
    q('nxSource').textContent=date(filters.from)+' a '+date(filters.to)+' · '+R.stores.length+' lojas · cupons até '+date(D.through)+'. Estoque de '+D.stockReference+', exportado '+D.stockExport+'.';
@@ -4281,7 +4321,7 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
    }
    const button=e.target.closest('[data-nx-export]');if(!button)return;
    const spec=exports.get(button.dataset.nxExport);if(!spec)return;
-   try{const base='Natal2026_'+button.dataset.nxExport+'_'+filters.from+'_'+filters.to;const file=sheetFile({base,periodo:date(filters.from)+' a '+date(filters.to),sheets:[spec,...(button.dataset.nxExport==='nxStockStoresTable'?[exports.get('nxGroupSummary')]:[]),{name:'Fontes e premissas',head:['Campo','Informação'],rows:[['Recorte',button.dataset.nxExport==='nxRankingTable'?D.groups[rankType]:(D.groups[filters.group]||filters.group)],['Supervisora / loja do ranking',button.dataset.nxExport==='nxRankingTable'?(rankSup||'Rede')+' / '+(D.stores.find(s=>s.code===rankStore)?.name||'Todas as lojas'):'Não se aplica'],['Base do comparativo','Participações calculadas no total próprio de cada supervisão; mesmas datas, recorte e canal'],['Estoque',D.stockReference+'; exportado '+D.stockExport],['Venda','Somente kits e combos completos; avulsos e excedentes excluídos; EFETIVADO'],['Desconto aplicado','1 - receita / preço cheio; demais ofertas condicionais da tabela'],['Estoque ausente','Em branco; nunca convertido em zero'],['Combos','Todos os componentes acompanham o bloco; linhas Contexto podem estar fora do filtro individual. Capacidade repetida nas linhas: não somar; usar Resumo de montagem. Saldo desconhecido impede determinar capacidade. Trânsito é apenas potencial.'],['Remanejamento','Cenário linear até 24/12; verificar logística'],...Object.entries(D.sourceFiles)]}]});await(await claude.use('downloads')).save(file);q('nxExportStatus').textContent='Arquivo exportado com todos os resultados do recorte.';}catch(error){q('nxExportStatus').textContent='Não foi possível exportar: '+error.message;}
+   try{const base='Natal2026_'+button.dataset.nxExport+'_'+filters.from+'_'+filters.to;const file=sheetFile({base,periodo:date(filters.from)+' a '+date(filters.to),sheets:[spec,...(button.dataset.nxExport==='nxStockStoresTable'?[exports.get('nxGroupSummary')]:[]),{name:'Fontes e premissas',head:['Campo','Informação'],rows:[['Giro - critério','Base aparente = saída + saldo disponível, sem reconstruir estoque inicial. Percentual = saída / base aparente. Combos: capacidade por loja, não somar entre composições concorrentes.'],['Giro - corte',filters.from+' a '+[filters.to,iso(D.stockReference),D.through].sort()[0]+'; saldo '+D.stockReference+'; trânsito excluído.'],['Recorte',button.dataset.nxExport==='nxRankingTable'?D.groups[rankType]:(D.groups[filters.group]||filters.group)],['Supervisora / loja do ranking',button.dataset.nxExport==='nxRankingTable'?(rankSup||'Rede')+' / '+(D.stores.find(s=>s.code===rankStore)?.name||'Todas as lojas'):'Não se aplica'],['Base do comparativo','Participações calculadas no total próprio de cada supervisão; mesmas datas, recorte e canal'],['Estoque',D.stockReference+'; exportado '+D.stockExport],['Venda','Somente kits e combos completos; avulsos e excedentes excluídos; EFETIVADO'],['Desconto aplicado','1 - receita / preço cheio; demais ofertas condicionais da tabela'],['Estoque ausente','Em branco; nunca convertido em zero'],['Combos','Todos os componentes acompanham o bloco; linhas Contexto podem estar fora do filtro individual. Capacidade repetida nas linhas: não somar; usar Resumo de montagem. Saldo desconhecido impede determinar capacidade. Trânsito é apenas potencial.'],['Remanejamento','Cenário linear até 24/12; verificar logística'],...Object.entries(D.sourceFiles)]}]});await(await claude.use('downloads')).save(file);q('nxExportStatus').textContent='Arquivo exportado com todos os resultados do recorte.';}catch(error){q('nxExportStatus').textContent='Não foi possível exportar: '+error.message;}
  });
  storesOptions();if(location.hash==='#natal')activate();
 })();
