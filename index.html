@@ -860,6 +860,15 @@ html.dl-ok .xbtn{display:inline-flex}
 
 
 
+
+
+
+
+
+
+
+
+
 /* ACTION_LAYOUT_START */
 /* Controle de ações — navegação e calendário, sem alterar os dados. */
 body{margin:0;--nav-width:248px}
@@ -3599,6 +3608,15 @@ renderOUI(); renderRouge();
 
 
 
+
+
+
+
+
+
+
+
+
 /* ACTION_UI_START */
 /* Progressive enhancement: keeps existing calculations and export handlers. */
 (function refineActionDashboard(){
@@ -4205,6 +4223,7 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
  const turnoverPanel=document.createElement('div');
  turnoverPanel.innerHTML=block('nxTurnoverTable','Giro de kits e combos','Use os filtros gerais de supervisora, loja, recorte e período. Kits: unidades vendidas e saldo do SKU. Combos: conjuntos completos vendidos e capacidade de montagem por loja.','<p id="nxTurnoverNote"></p><details><summary>Como ler o giro?</summary><p>Base aparente = saída medida + disponibilidade no saldo informado. Saída sobre base aparente = saída / (saída + disponibilidade). Este percentual é uma aproximação de escoamento, não o giro contábil nem o estoque inicial: entradas, trocas e transferências podem alterar o saldo. Média diária = saída / dias corridos. Cobertura = disponibilidade / média diária. Trânsito não entra no saldo disponível.</p><p>Combo usa o menor saldo dos componentes dentro de cada loja, respeitando as quantidades da composição. A capacidade é independente por combo: não some capacidades de combos que disputam os mesmos componentes. Saídas avulsas dos componentes não representam combos vendidos. Saldo ausente permanece em branco.</p></details>');
  q('nxKpis').after(turnoverPanel);
+ const giroPdf=document.createElement('button');giroPdf.type='button';giroPdf.textContent='PDF por supervisora · com lojas';giroPdf.id='nxTurnoverPdf';turnoverPanel.querySelector('.nx-section-title').appendChild(giroPdf);const giroStatus=document.createElement('p');giroStatus.id='nxTurnoverPdfStatus';giroStatus.setAttribute('role','status');turnoverPanel.appendChild(giroStatus);
  const rankingPanel=document.createElement('div');rankingPanel.innerHTML=block('nxRankingTable','Ranking de kits e combos · venda e disponibilidade','Do maior faturamento ao menor. Saldo atual já considera as movimentações do estoque importado; não subtraímos novamente as vendas. Combos montáveis são calculados em cada loja antes da soma.','<div class="nx-fields"><label>Supervisora<select id="nxRankSup" aria-label="Supervisora do ranking"><option value="">Toda a rede</option></select></label><label>Loja da supervisora<select id="nxRankStore" aria-label="Loja do ranking"></select></label><label>Tipo<select id="nxRankType" aria-label="Tipo do ranking"><option value="kits">Kits prontos</option><option value="combos">Combos completos</option></select></label></div><p id="nxRankBase"></p>');q('nxSupTable').closest('section').before(rankingPanel.firstElementChild);
  q('nxRankSup').innerHTML+=[...new Set(D.stores.map(s=>s.sup))].sort().map(s=>'<option>'+esc(s)+'</option>').join('');
  function rankStores(){q('nxRankStore').innerHTML='<option value="">Todas as lojas</option>'+D.stores.filter(s=>!rankSup||s.sup===rankSup).map(s=>'<option value="'+s.code+'">'+esc(s.name)+'</option>').join('');q('nxRankStore').value=rankStore;}
@@ -4317,6 +4336,22 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
  ['nxFrom','nxTo','nxGroup','nxSup','nxStore','nxChannel'].forEach((id,i)=>q(id).addEventListener('change',e=>{filters[['from','to','group','sup','store','channel'][i]]=e.target.value;if(id==='nxSup'){filters.store='';storesOptions();}if(id==='nxSup'||id==='nxStore'){rankSup=filters.sup||D.stores.find(s=>s.code===filters.store)?.sup||'';rankStore=filters.store;q('nxRankSup').value=rankSup;rankStores();}drill='';limit=100;render();}));
  q('nxSearch').addEventListener('input',e=>{search=e.target.value;limit=100;render();});q('nxMode').addEventListener('change',e=>{productMode=e.target.value;limit=100;render();});q('nxMore').addEventListener('click',()=>{limit+=100;render();});q('nxPairMore').addEventListener('click',()=>{limit+=100;render();});q('nxAllStores').addEventListener('click',()=>{drill='';render();});
  view.addEventListener('click',async e=>{
+   if(e.target.closest('#nxTurnoverPdf')){
+    const sup=filters.sup||D.stores.find(s=>s.code===filters.store)?.sup;
+    if(!sup){q('nxTurnoverPdfStatus').textContent='Selecione uma supervisora no filtro geral para baixar o PDF com suas lojas.';return;}
+    q('nxTurnoverPdf').disabled=true;
+    try{
+     const through=[filters.to,iso(D.stockReference),D.through].sort()[0];
+     const scope=D.stores.filter(s=>s.sup===sup&&(!filters.store||s.code===filters.store));
+     const state=sorts.nxTurnoverTable||{key:'turnover',desc:true};
+     const stores=scope.map(s=>({...s,rows:turnoverRows(D,{...filters,sup,store:s.code}).sort((a,b)=>{const x=a[state.key],y=b[state.key];if(x==null)return y==null?0:1;if(y==null)return -1;return (typeof x==='number'?x-y:String(x).localeCompare(String(y),'pt-BR'))*(state.desc?-1:1);})}));
+     q('nxTurnoverPdfStatus').textContent='Preparando PDF de '+sup+'…';await loadJsPDF();
+     const bytes=window.NatalTurnoverPDF.create(window.jspdf.jsPDF,{sup,period:date(filters.from)+' a '+date(through),stock:D.stockReference,exported:D.stockExport,group:D.groups[filters.group],channel:q('nxChannel').selectedOptions[0].textContent},stores);
+     await(await claude.use('downloads')).save({filename:'Natal2026_Giro_'+sup+'_'+filters.from+'_'+through+'.pdf',data:new Blob([bytes],{type:'application/pdf'})});
+     q('nxTurnoverPdfStatus').textContent='PDF exportado com '+stores.length+' lojas da supervisão.';
+    }catch(err){q('nxTurnoverPdfStatus').textContent='Não foi possível exportar: '+err.message;}finally{q('nxTurnoverPdf').disabled=false;}
+    return;
+   }
    const sorter=e.target.closest('[data-nx-sort]');if(sorter){e.stopPropagation();const id=sorter.dataset.nxTable,key=sorter.dataset.nxSort,prev=sorts[id];sorts[id]={key,desc:prev?.key===key?!prev.desc:true};render();return;}
    const compareSup=e.target.closest('[data-nx-compare-sup]');if(compareSup){filters.sup=compareSup.dataset.nxCompareSup;filters.store='';q('nxSup').value=filters.sup;storesOptions();drill='';render();return;}
    const sup=e.target.closest('[data-nx-sup]');if(sup){drill=sup.dataset.nxSup;render();q('nxStoresTable').scrollIntoView({behavior:'smooth',block:'start'});return;}
@@ -4403,6 +4438,23 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
    return join([...local,cd,end]);
  }
  const api={create,zip,crc32};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(typeof window!=='undefined')window.NatalStorePDF=api;
+})();
+
+(function(){
+ function create(jsPDF,meta,stores){
+  const d=new jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true}),clean=v=>String(v??'-').replace(/[—–]/g,'-');
+  const fmt=(v,p=1)=>typeof v==='number'&&Number.isFinite(v)?v.toLocaleString('pt-BR',{maximumFractionDigits:p}):'-';
+  const widths=[18,51,17,23,22,19,19,18,22,44],heads=['SKU / combo','Kit / combo','Saídas','Saldo / montáveis','Base aparente','Saída / base','Média diária','Cobertura dias','Desc. aplicado','Situação'];
+  let first=true,y;
+  function page(store){if(!first)d.addPage();first=false;d.setFillColor(12,159,230);d.rect(0,0,297,3,'F');d.setTextColor(25,43,54);d.setFont('helvetica','bold');d.setFontSize(15);d.text('sfera | Natal 2026 - Giro de kits e combos',12,14);d.setFontSize(11);d.text(clean(meta.sup+' / '+store.name+' / PDV '+store.code),12,23);d.setFont('helvetica','normal');d.setFontSize(8);d.text(clean('Saídas: '+meta.period+' | Estoque: '+meta.stock+' | Exportado: '+meta.exported),12,31);d.text(clean('Recorte: '+meta.group+' | Canal: '+meta.channel+' | Valores por loja; trânsito excluído.'),12,37);y=44;row(heads,true);}
+  function row(values,head=false){d.setFont('helvetica',head?'bold':'normal');d.setFontSize(8);const lines=values.map((v,i)=>d.splitTextToSize(clean(v),widths[i]-4)),h=Math.max(12,...lines.map(a=>a.length*3.6+4));d.setFillColor(...(head?[225,239,248]:[247,250,252]));d.rect(12,y,273,h,'F');let x=12;lines.forEach((v,i)=>{d.text(v,x+2,y+4);x+=widths[i];});y+=h;}
+  for(const store of stores){page(store);if(!store.rows.length){d.text('Nenhum resultado neste período.',12,y+8);continue;}
+   for(const r of store.rows){if(y+22>175)page(store);row([r.id,r.kind+' - '+r.name,fmt(r.units,0),fmt(r.stock,0),fmt(r.base,0),typeof r.turnover==='number'?fmt(r.turnover*100)+'%':'-',fmt(r.daily,2),fmt(r.coverage),typeof r.discount==='number'?fmt(r.discount*100)+'%':'-',r.status]);}
+  }
+  const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFont('helvetica','normal');d.setFontSize(7);d.text(d.splitTextToSize('Base aparente = saídas medidas + disponibilidade. Não representa estoque inicial nem giro contábil; entradas e transferências alteram o saldo. Combos: capacidade pelo componente limitante dentro da loja. Não somar capacidades de combos que compartilham componentes. Saldo ausente permanece em branco.',273),12,186);d.text(i+' / '+n,285,204,{align:'right'});}
+  return new Uint8Array(d.output('arraybuffer'));
+ }
+ if(typeof window!=='undefined')window.NatalTurnoverPDF={create};if(typeof module!=='undefined')module.exports={create};
 })();
 
 /* Contextual explanations exclusively inside the Natal view. */
