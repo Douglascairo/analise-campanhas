@@ -851,6 +851,15 @@ html.dl-ok .xbtn{display:inline-flex}
 
 
 
+
+
+
+
+
+
+
+
+
 /* ACTION_LAYOUT_START */
 /* Controle de ações — navegação e calendário, sem alterar os dados. */
 body{margin:0;--nav-width:248px}
@@ -3581,6 +3590,15 @@ renderOUI(); renderRouge();
 
 
 
+
+
+
+
+
+
+
+
+
 /* ACTION_UI_START */
 /* Progressive enhancement: keeps existing calculations and export handlers. */
 (function refineActionDashboard(){
@@ -4236,7 +4254,7 @@ const NATAL_DATA={"version":1,"start":"2026-12-01","end":"2026-12-27","dates":["
  function renderTurnover(){
   const rows=turnoverRows(D,filters),through=rows[0]?.through;
   q('nxTurnoverNote').textContent='Estoque: '+D.stockReference+' (exportado '+D.stockExport+'). '+(through?'Saídas usadas no giro: '+date(filters.from)+' a '+date(through)+'. ':'Sem período compatível com o saldo. ')+'Vendas posteriores à referência do saldo ficam fora deste cálculo. Os demais quadros seguem o período selecionado.';
-  table('nxTurnoverTable',[c('kind','Tipo'),c('id','SKU / combo'),c('name','Kit / combo'),c('discount','Desc. aplicado','pct'),c('units','Saída medida · kits/conjuntos','int'),c('value','Venda líquida','money'),c('stock','Saldo / combos montáveis','int'),c('information','Cobertura da informação'),c('base','Base aparente · saída + disponível','int'),c('turnover','Saída sobre base aparente','pct'),c('daily','Média diária','int'),c('coverage','Cobertura em dias','int'),c('status','Situação'),c('components','Componentes'),c('limiting','Item faltante / limitante')],rows,'turnover');
+  table('nxTurnoverTable',[c('kind','Tipo'),c('id','SKU / combo'),c('name','Kit / combo'),c('discount','Desc. aplicado','pct'),c('units','Saída medida · kits/conjuntos','int'),c('value','Venda líquida','money'),c('stock','Saldo / combos montáveis','int'),c('information','Cobertura da informação'),c('base','Base aparente · saída + disponível','int'),c('turnover','Saída sobre base aparente','pct'),{...c('daily','Média diária','int'),html:r=>valid(r.daily)?r.daily.toLocaleString('pt-BR',{maximumFractionDigits:2}):'—'},{...c('coverage','Cobertura em dias','int'),html:r=>valid(r.coverage)?r.coverage.toLocaleString('pt-BR',{maximumFractionDigits:1}):'—'},c('status','Situação'),c('components','Componentes'),c('limiting','Item faltante / limitante')],rows,'turnover');
  }
  function render(){
    renderTurnover();
