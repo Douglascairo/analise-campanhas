@@ -995,6 +995,15 @@ html.dl-ok .xbtn{display:inline-flex}
 
 
 
+
+
+
+
+
+
+
+
+
 /* ACTION_LAYOUT_START */
 /* Controle de ações — navegação e calendário, sem alterar os dados. */
 body{margin:0;--nav-width:248px}
@@ -3869,6 +3878,15 @@ renderOUI(); renderRouge();
 
 
 
+
+
+
+
+
+
+
+
+
 /* ACTION_UI_START */
 /* Progressive enhancement: keeps existing calculations and export handlers. */
 (function refineActionDashboard(){
@@ -4058,8 +4076,17 @@ const COMMERCIAL_DATA={"schema":1,"snapshots":[{"date":"2026-12-03","file":"Buss
     return rows.filter(r=>(!sup||r.sup===sup)&&meet(r.v[metric.c],metric)===false)
       .sort((a,b)=>(metric.op==='<'?b.v[metric.c]-a.v[metric.c]:a.v[metric.c]-b.v[metric.c])||a.name.localeCompare(b.name));
   }
+  function rodoComparison(rows){
+    const rodo=rows.find(r=>r.code==='19836'),rodo2=rows.find(r=>r.code==='25262');
+    const ly=valid(rodo?.v[3])?rodo.v[3]:null;
+    const first=valid(rodo?.v[4])?rodo.v[4]:null,second=valid(rodo2?.v[4])?rodo2.v[4]:null;
+    const current=valid(first)&&valid(second)?Math.round((first+second)*100)/100:null;
+    const gain=valid(current)&&valid(ly)?Math.round((current-ly)*100)/100:null;
+    return {ly,first,second,current,gain,growth:valid(gain)&&ly>0?gain/ly:null};
+  }
   // Exposed for the independent arithmetic checks; no raw data mutation.
   const core={METRICS,DISPARITY,ORDER,ADDITIVE,valid,ratio,meet,consolidate,disparities,INCREMENT_COLUMNS,itemBasis,potential,rankStores,tkmEffect,outsideGoal};
+  core.rodoComparison=rodoComparison;
   if(typeof module!=='undefined'&&module.exports)module.exports=core;
   if(typeof document==='undefined'||typeof COMMERCIAL_DATA==='undefined')return;
   if(!document.getElementById('actionSidebar')||document.getElementById('view-commercial'))return;
@@ -4084,6 +4111,7 @@ const COMMERCIAL_DATA={"schema":1,"snapshots":[{"date":"2026-12-03","file":"Buss
     </div>
     <div class="cm-source" id="cmSource"></div>
     <div class="cm-kpis" id="cmKpis"></div>
+    <section class="cm-panel" id="cmRodoComparison"><div class="cm-section-heading"><div><p class="cm-eyebrow">Expansão · Mirele</p><h3>Rodo + Rodo 2 versus Rodo no ano passado</h3><p id="cmRodoPeriod"></p></div><button type="button" id="cmExportRodo">Exportar comparação · Excel</button></div><div class="cm-kpis" id="cmRodoCards"></div><div class="cm-table-scroll"><table><thead><tr><th>Operação</th><th>Venda líquida após trocas</th></tr></thead><tbody id="cmRodoBody"></tbody></table></div><p class="cm-heat-note">Comparação fixa dos PDVs 19836 e 25262: acompanha a referência e a visão de período acima, independentemente dos filtros de supervisora e lojas. Base LY: somente a Rodo, no período comparável informado pela Bússola. O crescimento conjunto não isola o efeito da inauguração nem mede migração de clientes.</p></section>
     <section class="cm-panel"><div class="cm-section-heading"><div><p class="cm-eyebrow">Disciplina comercial</p><h3>Metas e saúde da operação</h3><p>O resultado do recorte e quantas lojas atingem cada meta.</p></div><span class="cm-key"><i class="good"></i>Na meta <i class="bad"></i>Fora da meta <i class="missing"></i>Sem dado</span></div><div class="cm-target-grid" id="cmTargets"></div></section>
     <section class="cm-panel"><div class="cm-section-heading"><div><p class="cm-eyebrow">Sua prioridade de gestão</p><h3>Disparidades dentro da mesma supervisão</h3><p>Compare taxas e produtividade, sem confundir tamanho da loja com performance.</p></div><button type="button" id="cmExportDisparity">Exportar disparidades</button></div>
       <div class="cm-disparity-controls"><label>Indicador<select id="cmGapMetric" aria-label="Indicador de disparidade"></select></label><label id="cmThresholdLabel">Alertar a partir de<input id="cmThreshold" type="number" min="0" step="0.1" aria-label="Limite de disparidade"></label><p id="cmGapExplanation"></p></div>
@@ -4193,6 +4221,10 @@ const COMMERCIAL_DATA={"schema":1,"snapshots":[{"date":"2026-12-03","file":"Buss
     const s=snapshot(),rows=selected(),t=consolidate(period(),rows);latestRows=rows;
     const text=periodName==='month'?'Acumulado de 01/'+date(reference).slice(3)+' até '+date(reference):'Resultado de '+date(reference);
     q('cmSource').innerHTML='<strong>'+esc(text)+'</strong> · '+rows.length+' de '+period().rows.length+' lojas · '+esc(s.file)+'<small>'+esc(t.method)+'. Acumulados são fotografias do mês; não são somados entre arquivos.</small>';
+    const rodo=rodoComparison(period().rows);
+    q('cmRodoPeriod').textContent=text+' · venda líquida após trocas · fonte: '+s.file;
+    q('cmRodoCards').innerHTML=[['Rodo LY',rodo.ly,4],['Rodo + Rodo 2 atual',rodo.current,4],['Crescimento em reais',rodo.gain,4],['Crescimento vs. Rodo LY',rodo.growth,5]].map(([label,value,c],i)=>'<article><span>'+label+'</span><strong class="'+(i>=2&&valid(value)?value>=0?'cm-positive':'cm-negative':'')+'">'+(i>=2&&value>0?'+':'')+fmt(value,c)+'</strong></article>').join('');
+    q('cmRodoBody').innerHTML=[['Rodo · ano passado',rodo.ly],['Rodo · atual',rodo.first],['Rodo 2 · atual',rodo.second],['Total atual · Rodo + Rodo 2',rodo.current]].map(([label,value])=>'<tr><th>'+label+'</th><td>'+fmt(value,4)+'</td></tr>').join('');
     const cards=[{c:4,label:'Venda líquida atual',sub:'Após trocas'},{c:3,label:'Venda líquida LY',sub:'Mesmo período do ano anterior'},{c:5,label:'Variação vs. LY',sub:'Venda líquida atual / LY − 1'},{c:15,label:'GMV atual',sub:'Inclui clique e retire · coluna P'},{c:16,label:'Meta PEF do período',sub:'Coluna Q'},{c:17,label:'Variação vs. PEF',sub:valid(t.v[17])?'Atingimento: '+pct.format(1+t.v[17]):'Meta ausente ou zero'}];
     const effect=tkmEffect(t.v),deltaH=valid(t.v[7])&&valid(t.v[6])?t.v[7]-t.v[6]:null;
     q('cmKpis').innerHTML=cards.map(k=>'<article><span>'+k.label+'</span><strong class="'+([5,17].includes(k.c)&&valid(t.v[k.c])?(t.v[k.c]>=0?'cm-positive':'cm-negative'):'')+'">'+(t.approx.includes(k.c)?'≈ ':'')+fmt(t.v[k.c],k.c)+'</strong><small>'+k.sub+'</small></article>').join('')+
@@ -4250,6 +4282,10 @@ const COMMERCIAL_DATA={"schema":1,"snapshots":[{"date":"2026-12-03","file":"Buss
       const file=sheetFile(spec);await (await claude.use('downloads')).save(file);q('cmExportStatus').textContent='Arquivo preparado para download.';
     }catch(e){q('cmExportStatus').textContent='Não foi possível exportar: '+e.message;}
   };
+  q('cmExportRodo').addEventListener('click',()=>{
+    const r=rodoComparison(period().rows);
+    exportFile([{name:'Rodo e Rodo 2',head:['Referência','Visão','Rodo LY','Rodo atual','Rodo 2 atual','Total atual','Crescimento R$','Crescimento %'],rows:[[reference,periodName==='month'?'Acumulado do mês':'Resultado do dia',r.ly,r.first,r.second,r.current,r.gain,r.growth]],money:[2,3,4,5,6],pct:[7]},{name:'Fonte',head:['Campo','Informação'],rows:[['Arquivo',snapshot().file],['PDVs atuais','19836 + 25262'],['Base LY','Somente Rodo 19836 no período comparável da Bússola'],['Filtros','Referência e visão de período; comparação fixa das duas lojas'],['Critério','Venda líquida após trocas; ausência não é zero; LY zero não gera percentual']]}]);
+  });
   q('cmExportStores').addEventListener('click',()=>{
     const cols=ORDER,rows=shown(),t=consolidate(period(),rows);
     exportFile([{name:'Lojas',head:['Supervisora','Loja','PDV',...cols.map(c=>NAMES[c]+' ['+letter(c)+']')],rows:rows.map(r=>[r.sup,r.name,r.v[2],...cols.map(c=>r.v[c])]),money:cols.map((c,i)=>MONEY.has(c)?i+3:-1).filter(i=>i>=0),pct:cols.map((c,i)=>PCT.has(c)?i+3:-1).filter(i=>i>=0)},
